@@ -1,0 +1,35 @@
+{
+    "title": "ai_costs",
+    "type": "object",
+    "description": "AI and API spend per product feature per day.",
+    "properties": {
+        "id": {
+            "type": "integer"
+        },
+        "feature": {
+            "type": "string",
+            "description": "lesson_explanation | exam_drafting | tutoring | grading | parent_summary | celebration | smart_practice | curriculum_draft"
+        },
+        "model": {
+            "type": "string"
+        },
+        "day": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+        },
+        "calls": {
+            "type": "integer"
+        },
+        "tokens": {
+            "type": "integer"
+        },
+        "cost_usd": {
+            "type": "number"
+        }
+    },
+    "required": [
+        "feature",
+        "day",
+        "cost_usd"
+    ]
+}

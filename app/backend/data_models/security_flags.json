@@ -1,0 +1,41 @@
+{
+    "title": "security_flags",
+    "type": "object",
+    "description": "Suspicious account activity raised for human admin review. Flags never block an account automatically and never interrupt self-service password reset.",
+    "properties": {
+        "id": {
+            "type": "integer"
+        },
+        "profile_id": {
+            "type": "integer"
+        },
+        "kind": {
+            "type": "string",
+            "description": "repeated_failed_login | repeated_password_reset | unusual_volume"
+        },
+        "occurrences": {
+            "type": "integer"
+        },
+        "window_label": {
+            "type": "string",
+            "description": "e.g. 6 attempts in 20 minutes"
+        },
+        "status": {
+            "type": "string",
+            "description": "open | reviewed | dismissed"
+        },
+        "detail": {
+            "type": "string"
+        },
+        "reviewed_by": {
+            "type": "string"
+        },
+        "review_note": {
+            "type": "string"
+        }
+    },
+    "required": [
+        "profile_id",
+        "kind"
+    ]
+}

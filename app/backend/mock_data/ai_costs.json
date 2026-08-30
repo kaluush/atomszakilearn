@@ -1,0 +1,146 @@
+[
+    {
+        "feature": "tutoring",
+        "model": "gpt-5.5",
+        "day": "2026-06-01",
+        "calls": 4200,
+        "tokens": 6300000,
+        "cost_usd": 214.0
+    },
+    {
+        "feature": "tutoring",
+        "model": "gpt-5.5",
+        "day": "2026-07-01",
+        "calls": 6100,
+        "tokens": 9150000,
+        "cost_usd": 311.0
+    },
+    {
+        "feature": "tutoring",
+        "model": "gpt-5.5",
+        "day": "2026-08-01",
+        "calls": 8400,
+        "tokens": 12600000,
+        "cost_usd": 428.0
+    },
+    {
+        "feature": "grading",
+        "model": "gpt-5.5",
+        "day": "2026-06-01",
+        "calls": 5100,
+        "tokens": 3060000,
+        "cost_usd": 104.0
+    },
+    {
+        "feature": "grading",
+        "model": "gpt-5.5",
+        "day": "2026-07-01",
+        "calls": 7300,
+        "tokens": 4380000,
+        "cost_usd": 149.0
+    },
+    {
+        "feature": "grading",
+        "model": "gpt-5.5",
+        "day": "2026-08-01",
+        "calls": 9800,
+        "tokens": 5880000,
+        "cost_usd": 200.0
+    },
+    {
+        "feature": "exam_drafting",
+        "model": "gpt-5.5",
+        "day": "2026-06-01",
+        "calls": 620,
+        "tokens": 2480000,
+        "cost_usd": 84.0
+    },
+    {
+        "feature": "exam_drafting",
+        "model": "gpt-5.5",
+        "day": "2026-07-01",
+        "calls": 810,
+        "tokens": 3240000,
+        "cost_usd": 110.0
+    },
+    {
+        "feature": "exam_drafting",
+        "model": "gpt-5.5",
+        "day": "2026-08-01",
+        "calls": 1040,
+        "tokens": 4160000,
+        "cost_usd": 141.0
+    },
+    {
+        "feature": "lesson_explanation",
+        "model": "gpt-5.5",
+        "day": "2026-06-01",
+        "calls": 540,
+        "tokens": 2160000,
+        "cost_usd": 73.0
+    },
+    {
+        "feature": "lesson_explanation",
+        "model": "gpt-5.5",
+        "day": "2026-07-01",
+        "calls": 700,
+        "tokens": 2800000,
+        "cost_usd": 95.0
+    },
+    {
+        "feature": "lesson_explanation",
+        "model": "gpt-5.5",
+        "day": "2026-08-01",
+        "calls": 950,
+        "tokens": 3800000,
+        "cost_usd": 129.0
+    },
+    {
+        "feature": "smart_practice",
+        "model": "gpt-5.5",
+        "day": "2026-07-01",
+        "calls": 1900,
+        "tokens": 2280000,
+        "cost_usd": 78.0
+    },
+    {
+        "feature": "smart_practice",
+        "model": "gpt-5.5",
+        "day": "2026-08-01",
+        "calls": 2700,
+        "tokens": 3240000,
+        "cost_usd": 110.0
+    },
+    {
+        "feature": "parent_summary",
+        "model": "gpt-5.5",
+        "day": "2026-07-01",
+        "calls": 880,
+        "tokens": 1056000,
+        "cost_usd": 36.0
+    },
+    {
+        "feature": "parent_summary",
+        "model": "gpt-5.5",
+        "day": "2026-08-01",
+        "calls": 1240,
+        "tokens": 1488000,
+        "cost_usd": 51.0
+    },
+    {
+        "feature": "celebration",
+        "model": "gpt-5.5",
+        "day": "2026-08-01",
+        "calls": 640,
+        "tokens": 384000,
+        "cost_usd": 13.0
+    },
+    {
+        "feature": "curriculum_draft",
+        "model": "gpt-5.5",
+        "day": "2026-08-01",
+        "calls": 210,
+        "tokens": 1260000,
+        "cost_usd": 43.0
+    }
+]

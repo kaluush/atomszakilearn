@@ -1,0 +1,53 @@
+{
+    "title": "curriculum_drafts",
+    "type": "object",
+    "description": "AI-drafted curriculum content and ordering waiting for a verified teacher to adjust, reorder and release to learners.",
+    "properties": {
+        "id": {
+            "type": "integer"
+        },
+        "subject": {
+            "type": "string",
+            "description": "english | math | science | arabic"
+        },
+        "topic": {
+            "type": "string"
+        },
+        "concept": {
+            "type": "string"
+        },
+        "sequence_order": {
+            "type": "integer"
+        },
+        "draft_body": {
+            "type": "string"
+        },
+        "rationale": {
+            "type": "string"
+        },
+        "status": {
+            "type": "string",
+            "description": "pending | approved | revised | rejected"
+        },
+        "live": {
+            "type": "boolean"
+        },
+        "reviewed_by": {
+            "type": "string"
+        },
+        "reviewer_note": {
+            "type": "string"
+        },
+        "ai_model": {
+            "type": "string"
+        },
+        "learners_stuck": {
+            "type": "integer"
+        }
+    },
+    "required": [
+        "subject",
+        "topic",
+        "concept"
+    ]
+}

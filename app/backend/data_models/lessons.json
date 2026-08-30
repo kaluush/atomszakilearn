@@ -1,0 +1,60 @@
+{
+    "title": "lessons",
+    "type": "object",
+    "properties": {
+        "id": {
+            "type": "integer"
+        },
+        "user_id": {
+            "type": "string"
+        },
+        "student_id": {
+            "type": "integer",
+            "description": "0 means the whole class"
+        },
+        "subject": {
+            "type": "string"
+        },
+        "topic": {
+            "type": "string"
+        },
+        "is_today": {
+            "type": "boolean"
+        },
+        "source": {
+            "type": "string",
+            "description": "ai_topic | own_material"
+        },
+        "material_html": {
+            "type": "string",
+            "description": "teacher pasted rich text, formatting preserved"
+        },
+        "material_image_bucket": {
+            "type": "string"
+        },
+        "material_image_key": {
+            "type": "string"
+        },
+        "applies_to_mastery": {
+            "type": "boolean"
+        },
+        "explanation": {
+            "type": "string"
+        },
+        "explanation_style": {
+            "type": "string"
+        },
+        "regen_count": {
+            "type": "integer"
+        },
+        "practice_set": {
+            "type": "string",
+            "description": "JSON array of practice questions"
+        }
+    },
+    "required": [
+        "subject",
+        "topic",
+        "user_id"
+    ]
+}

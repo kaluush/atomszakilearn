@@ -1,0 +1,168 @@
+# Zaki Learn — Software Requirements Specification
+*Last updated: August 28, 2026*
+
+**Status key:** ✅ Confirmed built & working · 🟡 Partially built / uncertain · ⬜ Planned, not built
+
+---
+
+## 1. Overview
+
+Zaki Learn is an AI-powered multi-student teaching app. It combines a real secular curriculum (English → Math → Science) with an Arabic module, differentiating it from mainstream ed-tech. Core principle: every student is judged only against their own past progress, never against other students or population-level benchmarks — no predictive/aggregate flags, purely reactive to each student's real mistakes.
+
+Originally built for the user's 6 kids; now expanding to pilot with outside teachers.
+
+**Naming:** App name is "Zaki Learn" ("Zaki" = smart/bright in Arabic). Domain zakilearn.com confirmed available, no conflicting USPTO trademarks found. Social handles: name may need a variant ("Zaki Learn" with dash, "Zaki Land", or platform-prefixed handles) depending on outcome of negotiating with an existing inactive TikTok/YouTube handle holder (cap ~$100).
+
+**Infrastructure:** Anthropic Console API (Sonnet) · Firebase (Firestore + Hosting + email/password auth) · Firebase Storage (for images, once wired up). Repo: github.com/kaluush/Zakilearn, branch `claude/app-build-g5krf1`.
+
+**Visual design direction:** iOS "liquid glass" translucent icon style; separately, a more colorful/vibrant Duolingo/Khan Academy Kids-style redesign has been requested (bold color, possible mascot, journey-style progress layout, subject color-coding).
+
+**Architecture note:** App is currently being refactored so all database/service calls route through a dedicated API abstraction layer instead of calling Firebase directly everywhere. New feature work is paused until this refactor is confirmed complete.
+
+---
+
+## 2. Exam Generation & Grading
+
+| Feature | Status |
+|---|---|
+| AI auto-generates exams based on grade level + student's individual weak spots | ✅ |
+| Teacher can specify exam topics/focus (POS-style category picker — search a category like "writing" or "grammar", see sub-options, selections stack and toggle on/off) | ✅ |
+| For brand-new student with no history, teacher tells AI where to start; AI adapts from exam 2 onward | ⬜ |
+| Class-wide default topic/focus settings, inherited by all students, with per-student exceptions layered on top; every setting shows which students it applies to | 🟡 (topic focus works; full default/exception system uncertain) |
+| Color-coded student list: neutral = following class defaults only, accent = has individual exceptions | ⬜ |
+| Daily low-stakes exams for test-taking familiarity | ⬜ |
+| Reading comprehension module (deep internalization: summarizing, recalling, connecting ideas — not just decoding) | ⬜ |
+| **AI drafts exam → teacher can edit (add/remove/tweak questions) before it goes out** | ⬜ — blocked on exam storage/versioning being built first |
+| **Exam storage/versioning** (store what AI generated vs. what teacher changed it to) | ⬜ — prerequisite for the edit feature above |
+| Delivery choice per exam: digital (in-app) or printed paper questionnaire | ⬜ |
+| Print path: teacher scans completed paper exam back in, AI grades from the scan; flags illegible handwriting and asks teacher to confirm | ⬜ |
+| Manual score entry rule: a raw score (e.g. "80/100") cannot be added to progress tracking unless tied to a specific known exam — otherwise the topic/skill attribution is meaningless | ⬜ (design rule, not yet built) |
+| **Universal rule:** any AI-generated content (exam questions, lesson content, anything) is always presented as a set of options for the teacher/parent to review and choose from — never auto-applied | ⬜ (design rule, applies app-wide) |
+
+---
+
+## 3. Mistake Handling & Tutoring
+
+| Feature | Status |
+|---|---|
+| Mistake explanations / mini-lessons when a student struggles | ✅ |
+| Repeated-mistake alert (same conceptual mistake across multiple rephrased attempts, e.g. 5–10x, flags teacher to step in personally) | ✅ |
+| Socratic tutoring flow: guiding question → second guiding question from different angle → direct explanation after configurable number of failed attempts | ✅ (built; UI redesign in progress — see §9) |
+| Number of guiding-question attempts before AI reveals answer is teacher-configurable | 🟡 (uncertain if setting is exposed in UI yet) |
+| No population-level/aggregate predictive flags — purely reactive, per-student | ✅ (design principle, honored by current build) |
+
+---
+
+## 4. Mastery Tracking & Progress
+
+| Feature | Status |
+|---|---|
+| Per-student mastery tracking, "still improving" vs. "mastered" framing (encouraging language, not blunt labels) | ✅ (core tracking); wording/framing 🟡 uncertain |
+| Student console shows own progress view, including weak areas (not hidden from the student) | 🟡 uncertain if fully live |
+| Per-teacher toggle: show/hide "still improving" list to students | ⬜ |
+| Mastery timeline (when each activity happened — in-class vs. self-practice — and rough time of day) | ⬜ — flagged gap |
+| Timeline used to spot disruption in a student's normal practice routine (prompts parent check-in) | ⬜ |
+| Self-directed practice mode (student picks any topic anytime, IXL-style) | 🟡 uncertain — was planned, build status unconfirmed |
+| Practice-mode and today's-lesson results count toward real/official mastery stats | 🟡 uncertain |
+| Teacher console flags mastery achieved via self-practice distinctly ("mastered through self-practice") | ⬜ |
+| Teacher can compare in-class effort/behavior vs. at-home self-practice effort (fairer read on struggling-but-trying vs. capable-but-not-practicing students) | ⬜ |
+
+---
+
+## 5. "Today's Lesson" & Bring-Your-Own-Material
+
+| Feature | Status |
+|---|---|
+| Teacher flags today's in-class topic; student gets AI companion explanation + linked practice set | ✅ (core flow working; see also §9 UI redesign) |
+| Student can regenerate explanation in a different style/angle if first one doesn't click | ✅ |
+| Up to ~5 distinct explanation styles available via regenerate | 🟡 uncertain how many styles currently exist |
+| Teacher sees regeneration count per student (signals effort without understanding → prompts personal follow-up) | ⬜ |
+| Teacher can just name a topic and let AI generate lesson + practice from scratch | ✅ |
+| **Bring-your-own-material:** teacher pastes/uploads own material; original formatting (titles, subtitles, colors, graphics) preserved, not flattened to plain text | 🟡 — rich text just implemented; image support NOT yet (Firestore 1MB limit hit; needs Firebase Storage wiring) |
+| System asks teacher whether uploaded material should apply to mastery tracking (tied to topic) or stand alone | ✅ (just resolved/sent to Claude Code) |
+| AI helps improve the lesson material itself, not just generate an exam from it | ⬜ |
+| AI generates exam directly from uploaded material | ⬜ |
+
+---
+
+## 6. Rewards, Celebrations & Recognition
+
+| Feature | Status |
+|---|---|
+| Big celebratory moment on mastery (confetti/fanfare, "golden buzzer" style) | ⬜ |
+| Celebration notifies teacher + parent, prompting in-person verbal congratulations | ⬜ |
+| Parent can send an instant celebration message to student's screen remotely, the moment it happens (not waiting to get home) | ⬜ |
+| Instant celebration message: personal note or AI-generated (regeneratable), available to both parent and teacher, can blend in other context (e.g. bedtime reminder) | ⬜ |
+| Parent-defined custom reward/incentive tied to their own child's practice goals | ⬜ |
+| Teacher-defined custom reward/incentive for the class (e.g. master 5 topics/week → no Friday homework) | ⬜ |
+| Teacher-defined consequence side (e.g. extra homework for no improvement on a target topic) | ⬜ |
+| Rewards weight effort over raw talent/outcome | ⬜ (design principle) |
+| Teacher can publicly celebrate a named student for effort without revealing their score/grade | ⬜ |
+| Two independent shout-out categories: effort vs. outstanding quality/achievement | ⬜ |
+
+---
+
+## 7. Homework
+
+| Feature | Status |
+|---|---|
+| Teacher-assigned homework with due date, distinct from self-practice and today's-lesson practice | ⬜ |
+| Homework individualized per student, not one blanket class assignment | ⬜ |
+| For essay/writing homework: teacher sees a process timeline (session count, revision over time vs. one rushed sitting before deadline), not just the final submission | ⬜ |
+
+---
+
+## 8. Console Views: Teacher / Student / Parent
+
+| Feature | Status |
+|---|---|
+| Teacher console (per-teacher account, own students only) | ✅ (dashboard loads; Firestore permissions fixed) |
+| Teacher sees exam history (fixed: exams now correctly tagged with teacherId) | ✅ |
+| Clicking a student opens full view: all reports, exams, topic/focus settings, strengths/weaknesses, what's different vs. class | 🟡 uncertain if fully built |
+| Hover-over-icon quick-glance of what's different for that student (desktop) | ⬜ |
+| Distinct simplified parent view: plain-language summary of what child learned today, easy at-home reinforcement option | ⬜ |
+| Detailed practice timeline is teacher-only, not shown to parents | ⬜ (n/a until timeline itself is built) |
+| **Teacher OR parent can create a student profile** (not just self-signup) | ⬜ — sent to Claude Code, not yet confirmed built |
+| Student login: simple username+password plus QR code login | ⬜ |
+| Linking flow: whichever side creates the student profile first, the other side requests to link via student ID/invite, requiring approval/denial (no unconsented linking to a child's account) | ⬜ |
+| Student gets a lightweight profile (avatar, first name, grade/age, enrolled subjects) instead of bare username/password | ⬜ |
+| **All features/panels on both teacher and student screens are drag-and-drop, user-customizable** (keep what you use visible, tuck away the rest, still accessible later) | ⬜ — existing "pin" feature reported non-functional (pinned items can still be moved) |
+| Screens organized into clear categories (currently reported as scattered/unmapped) | ⬜ — flagged as a general clarity gap across the whole app |
+
+---
+
+## 9. UI / Visual Design
+
+| Feature | Status |
+|---|---|
+| Socratic tutoring explanation UI: markdown rendering fix (bold was showing literal asterisks), restructure into Rule box / Examples / Your-turn sections, reduce casual tone/emojis | ⬜ — request sent to Claude Code, not yet confirmed complete |
+| Overall colorful/vibrant redesign (Duolingo/Khan Academy Kids style: saturated colors, possible mascot, journey-style progress, subject color-coding, brighter progress bars/badges) | ⬜ — request sent, not yet confirmed complete |
+| iOS "liquid glass" translucent icon style | ⬜ |
+| Text-to-speech "read aloud" for lesson explanations | ⬜ — needs a real TTS service (Google Cloud TTS recommended for Arabic voice support); not yet formally requested |
+
+---
+
+## 10. Arabic Module
+
+| Feature | Status |
+|---|---|
+| Plain Arabic language learning (vocabulary, grammar, reading/writing) — text-based like English, included in v1 | ⬜ |
+| Arabic recitation / Tajweed pronunciation correction (audio-based) | ⬜ — deferred to a later version; no ready-made API exists (Tarteel/Qari AI have no public API). Open resources identified: Tarteel's Quranic Universal Library (datasets), an open-source pronunciation-error-detection project (code/data/models), Hugging Face recitation segmenter models. Recommended path: train on cloud compute (AWS/GCP), integrate later. |
+
+---
+
+## 11. Known Issues / Technical Notes
+
+- Firestore document limit is 1MB — cannot store image data directly in documents. Fix: store images in Firebase Storage, reference by URL in Firestore. Needed for bring-your-own-material images.
+- App-wide refactor in progress: routing all DB/service calls through a dedicated API abstraction layer instead of direct Firebase calls everywhere. New features paused until this is confirmed done.
+- Several bugs already fixed this build cycle: Firestore permissions on teacher dashboard, `undefined` value crashes in exam generation/grading/mastery tracking (missing optional-field handling), "today's lesson" stuck due to a missing Firestore composite index, exams missing `teacherId` (backfilled).
+
+---
+
+## 12. Build Order (as decided)
+
+English (full build, proven) → bring in outside pilot teachers early for real usage data → then Math → then Science, in this internal sequence: **exam generation & grading engine → per-student progress tracking → teacher console → mistake-explanation/mini-lesson layer.** Arabic recitation/Tajweed is a later version. Version 1 = English text-based curriculum + plain Arabic text-based module.
+
+---
+
+*This document reflects design decisions and reported build status as of the last conversation. Status marked 🟡 or ✅ for anything not explicitly re-confirmed recently should be verified against the live app before being treated as fact.*

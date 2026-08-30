@@ -1,0 +1,85 @@
+{
+    "title": "students",
+    "type": "object",
+    "properties": {
+        "id": {
+            "type": "integer",
+            "description": "autoincrement primary key"
+        },
+        "name": {
+            "type": "string"
+        },
+        "avatar": {
+            "type": "string",
+            "description": "emoji avatar"
+        },
+        "grade": {
+            "type": "string"
+        },
+        "subjects": {
+            "type": "string",
+            "description": "comma separated subject keys"
+        },
+        "login_username": {
+            "type": "string"
+        },
+        "guiding_attempts": {
+            "type": "integer",
+            "description": "per-student override, 0 means follow class default"
+        },
+        "focus_overrides": {
+            "type": "string",
+            "description": "JSON array of topic ids that differ from class defaults"
+        },
+        "show_improving": {
+            "type": "string",
+            "description": "inherit | show | hide"
+        },
+        "parent_link_status": {
+            "type": "string",
+            "description": "none | pending | approved"
+        },
+        "parent_contact": {
+            "type": "string"
+        },
+        "created_by_role": {
+            "type": "string",
+            "description": "teacher | parent"
+        },
+        "starting_point": {
+            "type": "string",
+            "description": "teacher note telling AI where to start for a brand new student"
+        },
+        "class_id": {
+            "type": "integer",
+            "description": "class_settings.id this student belongs to. 0 or null means the teacher's first class."
+        },
+        "hw_mix_override": {
+            "type": "boolean",
+            "description": "true when this student uses their own Homework Mix instead of the class default"
+        },
+        "hw_today_pct": {
+            "type": "integer",
+            "description": "Homework Mix override: percent from today's lesson. Only meaningful when hw_mix_override is true."
+        },
+        "hw_improving_pct": {
+            "type": "integer",
+            "description": "Homework Mix override: percent from Still Improving."
+        },
+        "hw_past_pct": {
+            "type": "integer",
+            "description": "Homework Mix override: percent from past lessons."
+        },
+        "hw_mastery_pct": {
+            "type": "integer",
+            "description": "Homework Mix override: percent from mastered material."
+        },
+        "hw_difficulty": {
+            "type": "integer",
+            "description": "per-student difficulty override 1..5, 0 means follow the class default"
+        }
+    },
+    "required": [
+        "name"
+    ]
+}

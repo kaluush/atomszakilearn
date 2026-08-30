@@ -1,0 +1,56 @@
+{
+    "title": "exam_attempts",
+    "type": "object",
+    "properties": {
+        "id": {
+            "type": "integer"
+        },
+        "user_id": {
+            "type": "string"
+        },
+        "exam_id": {
+            "type": "integer"
+        },
+        "student_id": {
+            "type": "integer"
+        },
+        "subject": {
+            "type": "string"
+        },
+        "topic": {
+            "type": "string"
+        },
+        "concept": {
+            "type": "string",
+            "description": "conceptual mistake label used for repeated-mistake detection"
+        },
+        "question_index": {
+            "type": "integer"
+        },
+        "question": {
+            "type": "string"
+        },
+        "student_answer": {
+            "type": "string"
+        },
+        "correct_answer": {
+            "type": "string"
+        },
+        "is_correct": {
+            "type": "boolean"
+        },
+        "feedback": {
+            "type": "string"
+        },
+        "guiding_rounds": {
+            "type": "integer"
+        },
+        "resolved_after_tutoring": {
+            "type": "boolean"
+        }
+    },
+    "required": [
+        "student_id",
+        "user_id"
+    ]
+}

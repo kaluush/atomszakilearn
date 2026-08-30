@@ -1,0 +1,63 @@
+{
+    "title": "exams",
+    "type": "object",
+    "properties": {
+        "id": {
+            "type": "integer"
+        },
+        "user_id": {
+            "type": "string"
+        },
+        "student_id": {
+            "type": "integer"
+        },
+        "subject": {
+            "type": "string",
+            "description": "english | math | science | arabic"
+        },
+        "title": {
+            "type": "string"
+        },
+        "status": {
+            "type": "string",
+            "description": "draft | sent | completed"
+        },
+        "source": {
+            "type": "string",
+            "description": "ai | material | self_practice | daily"
+        },
+        "focus_topics": {
+            "type": "string",
+            "description": "JSON array of topic ids used to build this exam"
+        },
+        "ai_version": {
+            "type": "string",
+            "description": "JSON questions exactly as the AI generated them"
+        },
+        "current_version": {
+            "type": "string",
+            "description": "JSON questions after teacher edits"
+        },
+        "edited_by_teacher": {
+            "type": "boolean"
+        },
+        "delivery": {
+            "type": "string",
+            "description": "digital | print"
+        },
+        "score": {
+            "type": "integer"
+        },
+        "total": {
+            "type": "integer"
+        },
+        "version_note": {
+            "type": "string"
+        }
+    },
+    "required": [
+        "subject",
+        "title",
+        "user_id"
+    ]
+}

@@ -1,0 +1,62 @@
+[
+    {
+        "name": "Layla",
+        "avatar": "🦊",
+        "grade": "Grade 4",
+        "subjects": "english,math,arabic",
+        "login_username": "layla4",
+        "guiding_attempts": 3,
+        "focus_overrides": "[\"en-writing-paragraph\", \"ar-grammar-definite\"]",
+        "show_improving": "inherit",
+        "parent_link_status": "approved",
+        "parent_contact": "parent@zakilearn.com",
+        "created_by_role": "teacher",
+        "starting_point": "Reads fluently but struggles to summarise in her own words.",
+        "user_id": "1563703"
+    },
+    {
+        "name": "Yusuf",
+        "avatar": "🦉",
+        "grade": "Grade 3",
+        "subjects": "english,math,science",
+        "login_username": "yusuf3",
+        "guiding_attempts": 0,
+        "focus_overrides": "[]",
+        "show_improving": "inherit",
+        "parent_link_status": "none",
+        "parent_contact": "",
+        "created_by_role": "teacher",
+        "starting_point": "Strong at arithmetic, needs work on multi-step word problems.",
+        "user_id": "1563703"
+    },
+    {
+        "name": "Maryam",
+        "avatar": "🐨",
+        "grade": "Grade 5",
+        "subjects": "english,science,arabic",
+        "login_username": "maryam5",
+        "guiding_attempts": 0,
+        "focus_overrides": "[]",
+        "show_improving": "hide",
+        "parent_link_status": "pending",
+        "parent_contact": "parent@zakilearn.com",
+        "created_by_role": "parent",
+        "starting_point": "Brand new. Start at grade 5 basics across the board.",
+        "user_id": "1563703"
+    },
+    {
+        "name": "Omar",
+        "avatar": "🐢",
+        "grade": "Grade 2",
+        "subjects": "english,math",
+        "login_username": "omar2",
+        "guiding_attempts": 0,
+        "focus_overrides": "[]",
+        "show_improving": "inherit",
+        "parent_link_status": "none",
+        "parent_contact": "",
+        "created_by_role": "teacher",
+        "starting_point": "Just starting to read independently.",
+        "user_id": "1563703"
+    }
+]

@@ -1,0 +1,9 @@
+[
+    {
+        "class_name": "Zaki Home Class",
+        "default_focus": "[\"en-grammar-subject-verb\", \"en-reading-main-idea\", \"ma-ops-multiplication\"]",
+        "guiding_attempts": 2,
+        "show_improving_to_students": true,
+        "user_id": "1563703"
+    }
+]

@@ -1,0 +1,41 @@
+[
+    {
+        "student_id": 1,
+        "subject": "english",
+        "topic": "en-reading-main-idea",
+        "kind": "mastery",
+        "message": "Layla just mastered main idea. Worth saying out loud in person.",
+        "from_role": "system",
+        "ai_drafted": false,
+        "seen_by_student": true,
+        "public_shoutout": false,
+        "hide_score": true,
+        "user_id": "1563703"
+    },
+    {
+        "student_id": 1,
+        "subject": "math",
+        "topic": "ma-ops-multiplication",
+        "kind": "instant_message",
+        "message": "I saw you practising multiplication on your own last night. That was your own idea and it showed. Proud of you.",
+        "from_role": "parent",
+        "ai_drafted": true,
+        "seen_by_student": false,
+        "public_shoutout": false,
+        "hide_score": true,
+        "user_id": "1563703"
+    },
+    {
+        "student_id": 2,
+        "subject": "math",
+        "topic": "ma-word-multi-step",
+        "kind": "effort_shoutout",
+        "message": "Yusuf reworked the same tough word problems three separate times without giving up.",
+        "from_role": "teacher",
+        "ai_drafted": false,
+        "seen_by_student": false,
+        "public_shoutout": true,
+        "hide_score": true,
+        "user_id": "1563703"
+    }
+]

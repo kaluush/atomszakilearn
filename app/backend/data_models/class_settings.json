@@ -1,0 +1,45 @@
+{
+    "title": "class_settings",
+    "type": "object",
+    "properties": {
+        "id": {
+            "type": "integer"
+        },
+        "class_name": {
+            "type": "string"
+        },
+        "default_focus": {
+            "type": "string",
+            "description": "JSON array of default topic ids for the whole class"
+        },
+        "guiding_attempts": {
+            "type": "integer"
+        },
+        "show_improving_to_students": {
+            "type": "boolean"
+        },
+        "hw_today_pct": {
+            "type": "integer",
+            "description": "Homework Mix: percent drawn from today's lesson. Class default."
+        },
+        "hw_improving_pct": {
+            "type": "integer",
+            "description": "Homework Mix: percent drawn from Still Improving gaps."
+        },
+        "hw_past_pct": {
+            "type": "integer",
+            "description": "Homework Mix: percent drawn from past lessons for retention."
+        },
+        "hw_mastery_pct": {
+            "type": "integer",
+            "description": "Homework Mix: percent drawn from mastered material to verify or stretch."
+        },
+        "hw_difficulty": {
+            "type": "integer",
+            "description": "Class default difficulty 1..5, kept separate from the mix. 3 is medium."
+        }
+    },
+    "required": [
+        "class_name"
+    ]
+}

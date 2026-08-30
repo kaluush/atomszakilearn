@@ -1,0 +1,37 @@
+{
+  "status": "partial_success",
+  "results": [
+    {
+      "status": "success",
+      "filename": "hero-classroom-kids-learning.jpg",
+      "url": "https://mgx-backend-cdn.metadl.com/generate/images/1562707/2026-08-28/vlttytycakkq/hero-classroom-kids-learning.png",
+      "path": "https://mgx-backend-cdn.metadl.com/generate/images/1562707/2026-08-28/vlttytycakkq/hero-classroom-kids-learning.png",
+      "absolute_path": "https://mgx-backend-cdn.metadl.com/generate/images/1562707/2026-08-28/vlttytycakkq/hero-classroom-kids-learning.png"
+    },
+    {
+      "status": "success",
+      "filename": "arabic-module-letters.jpg",
+      "url": "https://mgx-backend-cdn.metadl.com/generate/images/1562707/2026-08-28/vlttzaqcakka/arabic-module-letters.png",
+      "path": "https://mgx-backend-cdn.metadl.com/generate/images/1562707/2026-08-28/vlttzaqcakka/arabic-module-letters.png",
+      "absolute_path": "https://mgx-backend-cdn.metadl.com/generate/images/1562707/2026-08-28/vlttzaqcakka/arabic-module-letters.png"
+    },
+    {
+      "status": "success",
+      "filename": "zaki-mascot-owl.png",
+      "url": "https://mgx-backend-cdn.metadl.com/generate/images/1562707/2026-08-28/vltuqeqcakma/zaki-mascot-owl.png",
+      "path": "https://mgx-backend-cdn.metadl.com/generate/images/1562707/2026-08-28/vltuqeqcakma/zaki-mascot-owl.png",
+      "absolute_path": "https://mgx-backend-cdn.metadl.com/generate/images/1562707/2026-08-28/vltuqeqcakma/zaki-mascot-owl.png"
+    },
+    {
+      "status": "success",
+      "filename": "badge-mastery-star.png",
+      "url": "https://mgx-backend-cdn.metadl.com/generate/images/1562707/2026-08-28/vltuqticaklq/badge-mastery-star.png",
+      "path": "https://mgx-backend-cdn.metadl.com/generate/images/1562707/2026-08-28/vltuqticaklq/badge-mastery-star.png",
+      "absolute_path": "https://mgx-backend-cdn.metadl.com/generate/images/1562707/2026-08-28/vltuqticaklq/badge-mastery-star.png"
+    }
+  ],
+  "success_count": 4,
+  "failed_count": 2,
+  "running_count": 0,
+  "message": "Generated 4/6 images total"
+}

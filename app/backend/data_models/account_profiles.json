@@ -1,0 +1,60 @@
+{
+    "title": "account_profiles",
+    "type": "object",
+    "description": "Admin-managed role and status directory for platform accounts. Credentials, login and password reset stay entirely inside Atoms Cloud auth; this table never stores passwords.",
+    "properties": {
+        "id": {
+            "type": "integer"
+        },
+        "display_name": {
+            "type": "string"
+        },
+        "email": {
+            "type": "string"
+        },
+        "role": {
+            "type": "string",
+            "description": "student | teacher | parent | admin"
+        },
+        "account_status": {
+            "type": "string",
+            "description": "active | disabled | deleted"
+        },
+        "teacher_verified": {
+            "type": "boolean",
+            "description": "Only verified teachers may review curriculum drafts"
+        },
+        "interface_language": {
+            "type": "string",
+            "description": "en | ar"
+        },
+        "acquisition_channel": {
+            "type": "string",
+            "description": "ad_campaign | organic | referral | school_partner | other"
+        },
+        "campaign": {
+            "type": "string"
+        },
+        "region": {
+            "type": "string"
+        },
+        "signup_day": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+        },
+        "last_active_day": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+        },
+        "linked_student_id": {
+            "type": "integer"
+        },
+        "status_reason": {
+            "type": "string"
+        }
+    },
+    "required": [
+        "display_name",
+        "role"
+    ]
+}

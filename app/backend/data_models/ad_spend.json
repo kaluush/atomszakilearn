@@ -1,0 +1,41 @@
+{
+    "title": "ad_spend",
+    "type": "object",
+    "description": "Marketing spend per channel and region per day, used to derive cost per active user.",
+    "properties": {
+        "id": {
+            "type": "integer"
+        },
+        "channel": {
+            "type": "string",
+            "description": "meta_ads | google_ads | tiktok_ads | school_partner | influencer | organic"
+        },
+        "campaign": {
+            "type": "string"
+        },
+        "region": {
+            "type": "string"
+        },
+        "day": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+        },
+        "amount_usd": {
+            "type": "number"
+        },
+        "impressions": {
+            "type": "integer"
+        },
+        "clicks": {
+            "type": "integer"
+        },
+        "signups": {
+            "type": "integer"
+        }
+    },
+    "required": [
+        "channel",
+        "day",
+        "amount_usd"
+    ]
+}

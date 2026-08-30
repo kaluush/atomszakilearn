@@ -1,0 +1,861 @@
+ZakiLearn — Homework Module
+Final Implementation Specification
+1. Purpose
+
+Build a complete Homework Module for the existing ZakiLearn application.
+
+The module must support:
+
+Teacher-Created Homework — teacher creates one assignment.
+AI-Personalized Homework — AI generates homework using each student's learning data.
+Hybrid Homework — teacher creates common questions and AI adds personalized questions for individual students.
+
+The guiding principle is:
+
+Teacher controls the educational intention. AI handles the workload and personalization.
+
+Do not redesign unrelated ZakiLearn features.
+
+Before implementation, inspect and reuse the existing:
+
+Classes and students
+Subjects and lessons
+Student progress data
+Mastery data
+Still Improving data
+Existing Timeline
+Teacher/parent/student permissions
+Existing UI components
+Existing navigation and design system
+2. Homework Entry Point
+
+Add a clear Homework area to the teacher experience.
+
+Teacher should be able to see:
+
+Drafts
+Assigned
+Due/Upcoming
+Submitted
+Needs Review
+Completed
+
+Provide:
+
++ Create Homework
+
+When selected, ask which creation method to use:
+
+Teacher Created | AI Personalized | Hybrid
+
+3. Teacher-Created Homework
+
+This mode creates a common assignment controlled by the teacher.
+
+Teacher can:
+
+Enter homework title.
+Select class.
+Select subject.
+Select relevant lesson/topic if desired.
+Write instructions.
+Add questions manually.
+Choose question types.
+Edit questions.
+Delete questions.
+Duplicate questions.
+Reorder questions.
+Ask AI to improve a question.
+Ask AI to generate additional questions based on existing questions/material.
+Generate multiple drafts.
+Select questions from multiple drafts and combine them into one assignment.
+
+The teacher can assign the final homework to:
+
+Entire class
+Selected students
+Individual student
+
+Teacher-created questions must not be changed by AI after approval unless the teacher explicitly requests it.
+
+4. AI-Personalized Homework
+
+In this mode, AI creates homework using each student's actual learning record.
+
+Students in the same class may therefore receive different questions.
+
+AI can draw from four sources:
+
+Today's Lesson
+
+Material currently being taught.
+
+Still Improving
+
+Known weaknesses or concepts that have not yet reached sufficient mastery.
+
+Past Lessons
+
+Previously taught material requiring review or retention practice.
+
+Mastery
+
+Material currently considered mastered that should be verified, strengthened, or challenged.
+
+The teacher determines how much homework comes from each category.
+
+AI determines the appropriate concepts and questions inside those categories for each student.
+
+5. Class Homework Mix
+
+Add Default Homework Mix to class settings.
+
+Example:
+
+Today's Lesson — 40%
+
+Still Improving — 30%
+
+Past Lessons — 20%
+
+Mastery — 10%
+
+The class setting becomes the default for AI-generated homework.
+
+Teacher should not need to configure these percentages every day.
+
+6. Homework Mix Controls
+
+Use simple percentage controls/sliders for the four categories.
+
+Never automatically redistribute percentages.
+
+If the teacher changes one category, leave every other category exactly where the teacher set it.
+
+Example:
+
+Teacher changes Mastery from 10% to 20%.
+
+Do NOT automatically subtract 10% from another category.
+
+Instead, calculate the total.
+
+At the bottom of the Homework Mix controls, always show:
+
+TOTAL: 110%
+
+When the total is anything other than exactly 100%:
+
+Display total in red.
+Disable Save/Continue.
+Show:
+
+Adjust the Homework Mix to exactly 100% to continue.
+
+When the teacher reaches exactly:
+
+TOTAL: 100% ✓
+Display total in green.
+Enable Save/Continue immediately.
+
+This validation applies everywhere Homework Mix can be configured.
+
+There must be no hidden normalization or redistribution.
+
+7. Student Homework Mix Overrides
+
+Students inherit their class Homework Mix by default.
+
+Teacher may override individual students.
+
+Example:
+
+Class Default
+
+Today's Lesson — 40%
+Still Improving — 30%
+Past Lessons — 20%
+Mastery — 10%
+
+Ali Override
+
+Today's Lesson — 20%
+Still Improving — 10%
+Past Lessons — 20%
+Mastery — 50%
+
+Noor Override
+
+Today's Lesson — 30%
+Still Improving — 50%
+Past Lessons — 15%
+Mastery — 5%
+
+Students without overrides continue using the class default.
+
+Provide:
+
+Reset to Class Default
+
+Student overrides use the same exact 100% validation rule.
+
+8. Difficulty
+
+Homework Mix determines what the homework focuses on.
+
+Difficulty determines how challenging it is.
+
+Keep these separate.
+
+Provide a difficulty slider:
+
+Easy ←────────●────────→ Hard
+
+The teacher can establish a class default.
+
+The teacher may override difficulty for individual students.
+
+For personalized homework, difficulty is relative to that student's ability.
+
+Therefore:
+
+Medium for Ali does not necessarily equal Medium for Noor.
+
+AI should generate an appropriate level of challenge based on each student's current learning data.
+
+9. Hybrid Homework
+
+Hybrid combines teacher control with AI personalization.
+
+Teacher creates a common core assignment.
+
+Example:
+
+10 questions for everyone.
+
+Teacher then selects:
+
+Add Personalized Questions
+
+ZakiLearn uses the Homework Mix and individual student learning data to add personalized questions.
+
+Example:
+
+Ali
+
+10 teacher questions
++ 3 personalized Mastery questions
+
+Noor
+
+10 teacher questions
++ 3 personalized Still Improving questions
+
+The original teacher-created questions remain common to both students.
+
+AI must not rewrite those common questions unless explicitly requested.
+
+Teacher can preview individual versions before assigning.
+
+10. AI Must Create Drafts
+
+AI must never automatically publish homework.
+
+AI output always becomes a:
+
+Draft
+
+Teacher can:
+
+Preview
+Edit
+Add
+Delete
+Duplicate
+Reorder
+Regenerate individual AI questions
+Regenerate entire AI draft
+Change difficulty
+Change Homework Mix
+Combine drafts
+Preview individual student versions
+Approve
+Assign
+
+The teacher remains the final authority.
+
+11. AI Question Metadata
+
+Every AI-generated question should internally retain:
+
+Source category
+Subject
+Topic/concept
+Difficulty
+Student ID when personalized
+Relevant lesson reference when applicable
+Relevant gap/mastery reference when applicable
+
+The teacher interface should show useful lightweight labels.
+
+Example:
+
+MASTERY · Adverbs · Medium
+
+or:
+
+STILL IMPROVING · Equivalent Fractions · Easy
+
+This tells the teacher why the question exists.
+
+12. Regenerate Question Behavior
+
+Regeneration must preserve the purpose of the question.
+
+If the current question is:
+
+Source: Mastery
+Concept: Adverbs of frequency
+Difficulty: Medium
+
+then:
+
+Regenerate
+
+should generate another:
+
+Mastery → Adverbs of frequency → approximately Medium
+
+question.
+
+Do not silently change its source category.
+
+If the teacher wants to change category, concept, or difficulty, that must be an explicit teacher action.
+
+13. Draft Mix After Teacher Editing
+
+The teacher may manually change questions after AI generates them.
+
+This can cause the resulting Homework Mix to differ from the original target.
+
+Show both.
+
+For example:
+
+Target Mix
+
+40 / 30 / 20 / 10
+
+Current Draft
+
+40 / 25 / 25 / 10
+
+Do NOT automatically modify the teacher's work.
+
+Provide an optional:
+
+Rebalance to Target
+
+If selected, AI proposes changes to restore the target distribution.
+
+The teacher previews those changes before accepting them.
+
+Teacher may instead keep the modified mix.
+
+14. Homework Length
+
+Teacher should be able to control homework size using either:
+
+Number of Questions
+
+and/or, where appropriate:
+
+Target Completion Time
+
+Example:
+
+10 questions
+
+or:
+
+Approximately 20 minutes
+
+For AI-personalized homework, question count can remain consistent while actual questions differ between students.
+
+Do not force every student to receive identical questions merely to maintain the same homework length.
+
+15. Assignment Settings
+
+Before assigning, teacher can configure:
+
+Title
+Class
+Subject
+Students
+Instructions
+Assigned date
+Due date
+Attempts allowed
+Delivery method
+
+Teacher must preview before final assignment.
+
+16. Delivery Method
+
+At the final stage provide three options.
+
+Send Through ZakiLearn
+
+Students complete homework digitally inside ZakiLearn.
+
+Print
+
+Generate a clean printable worksheet.
+
+Include where appropriate:
+
+Student name
+Class
+Subject
+Homework title
+Date
+Due date
+Instructions
+Questions
+Answer spaces
+Both
+
+Send digitally and generate printable homework.
+
+17. Personalized Printing
+
+If AI-personalized or Hybrid homework produces different assignments for different students, printing must preserve those individual versions.
+
+For example:
+
+Ali's PDF/worksheet = Ali's homework
+
+Noor's PDF/worksheet = Noor's homework
+
+Do not accidentally generate one generic worksheet when personalization is enabled.
+
+Teacher should be able to:
+
+Print All
+
+and receive all assigned student versions in a practical printable format.
+
+18. Question Types and Grading
+
+Homework questions may fall into three grading categories.
+
+Automatically Graded
+
+Appropriate for:
+
+Multiple choice
+True/false
+Matching
+Numeric answers
+Other deterministic responses
+
+System can grade these immediately.
+
+AI Evaluated
+
+Appropriate for:
+
+Explain in your own words
+Short answer
+Summaries
+Sentence construction
+Other appropriate open responses
+
+AI produces:
+
+Proposed score
+Feedback
+Evaluation against expected answer/rubric
+
+Teacher/class settings determine whether AI evaluation:
+
+Counts immediately
+
+or:
+
+Requires Teacher Approval
+
+before affecting learning records.
+
+Teacher Reviewed
+
+Appropriate for:
+
+Essays
+Projects
+Drawings
+Uploaded work
+Responses unsuitable for reliable automatic evaluation
+
+These enter:
+
+Needs Review
+
+until reviewed by the teacher.
+
+19. Printed Homework Results
+
+Printed homework cannot automatically provide performance data.
+
+Provide:
+
+Enter Results
+
+Teacher can record results after paper homework is returned.
+
+Where appropriate allow:
+
+Score
+Correct/incorrect questions
+Teacher feedback
+Completion status
+
+The recorded results become part of the student's learning evidence.
+
+Do not implement paper OCR/scanning in V1.
+
+20. Homework and Mastery
+
+Critical rule:
+
+Homework score is evidence of mastery. It is not mastery itself.
+
+Do not implement:
+
+Homework Score = Mastery Score
+
+Homework should provide evidence that can later be considered alongside:
+
+Lesson performance
+Exams
+Practice
+Retention
+Previous mastery
+Still Improving gaps
+Other learning evidence
+
+This allows future integration with:
+
+Examiner Agent → Mastery Agent → Gap Detector → Learning Planner
+
+21. Existing Timeline Integration
+
+ZakiLearn already has a student Timeline.
+
+Do not create another homework timeline.
+
+Extend the existing Timeline.
+
+Homework events can include:
+
+Assigned
+Started
+Resumed
+Revised
+Completed
+Submitted
+Reviewed
+Returned/feedback provided
+
+Record appropriate information such as:
+
+Homework title
+Subject/topic
+Date
+Time
+Active duration
+Session number
+Activity type
+Submission state
+22. Multi-Session Homework
+
+If homework is completed over several sessions, preserve those sessions.
+
+Example:
+
+Essay: My Family · Homework
+
+Aug 27 · 7:15 PM · 18 min
+Started
+
+Aug 28 · 6:40 PM · 24 min
+Continued · Revision 1
+
+Aug 29 · 8:10 PM · 12 min
+Revision 2 · Submitted
+
+System can derive:
+
+3 sessions · 54 min active work · 2 revisions · worked across 3 days · submitted on time
+
+Do not create a separate analytics page for this in V1.
+
+Use the existing Timeline.
+
+23. Timeline Privacy
+
+Preserve the existing ZakiLearn behavior:
+
+Detailed Timeline → Teacher Only
+
+Parents continue receiving the existing:
+
+Plain-Language Summary
+
+Do not expose detailed teacher-only activity information to parents merely because homework is added.
+
+Reuse existing permission logic.
+
+24. Student Homework Experience
+
+Student should have a simple homework area showing:
+
+Assigned
+Due soon
+Completed
+Returned/feedback
+
+Opening an assignment should clearly show:
+
+Homework title
+Subject
+Teacher instructions
+Due date
+Progress
+Questions
+
+If allowed, students can leave and resume later.
+
+Their saved progress must remain intact.
+
+Do not expose internal labels such as:
+
+Still Improving 40%
+
+or:
+
+Mastery 30%
+
+unless a separate student-facing design explicitly calls for them.
+
+Those are teacher/system controls.
+
+25. Submission Safety
+
+Prevent accidental loss.
+
+Before final submission:
+
+Submit Homework?
+
+After submission, show clear confirmation.
+
+If multiple attempts are allowed, display remaining attempts.
+
+Do not allow a student to accidentally create multiple submissions through repeated taps.
+
+26. Teacher Results View
+
+After homework is submitted, teacher should be able to see:
+
+Assigned students
+Not started
+In progress
+Submitted
+Needs review
+Graded
+Late/missing where applicable
+
+For personalized assignments, teacher should still be able to open the exact homework version that each student received.
+
+Never show only the template if the student actually received a personalized version.
+
+27. Preserve Assignment History
+
+Once homework has been assigned, preserve the actual version each student received.
+
+Later changes to:
+
+Class Homework Mix
+Student overrides
+Difficulty defaults
+Mastery level
+Still Improving data
+
+must not retroactively change already-assigned homework.
+
+Store a snapshot/version of the assigned homework.
+
+This is important for accurate grading, history, and Timeline records.
+
+28. Deleted/Changed Learning Data
+
+If a student's mastery or learning data changes after homework generation but before assignment:
+
+Regenerate may use the newest data.
+
+After assignment:
+
+Do not silently regenerate.
+
+Assigned homework remains fixed unless the teacher explicitly replaces/reassigns it.
+
+29. Failure Handling
+
+AI failure must never destroy teacher work.
+
+If AI generation fails:
+
+Keep the current draft.
+Show a clear error.
+Allow Retry.
+Allow teacher to continue manually.
+
+If one personalized student version fails to generate, do not discard all successfully generated versions.
+
+Clearly identify which student needs regeneration.
+
+30. Core Teacher Workflow
+
+Keep everyday use simple.
+
+Teacher Created
+
+Create → Draft → Preview → Choose Students → App / Print / Both → Assign
+
+AI Personalized
+
+Create → AI Personalized → Generate → Preview → Assign
+
+Class Homework Mix and difficulty defaults should already exist.
+
+Hybrid
+
+Create → Common Questions → Add Personalization → Preview Student Versions → Assign
+
+Advanced controls should be available without dominating the main interface.
+
+31. Permissions
+
+Follow existing ZakiLearn role permissions.
+
+At minimum:
+
+Teacher: create, generate, edit, assign, print, review, grade, view detailed results.
+
+Student: receive, complete, save progress, submit, view allowed feedback.
+
+Parent: only receive homework/progress information allowed by existing parent permissions and summaries.
+
+Do not change existing role boundaries without an explicit requirement.
+
+32. AI Provider Independence
+
+Do not hard-code the Homework Module around one AI provider.
+
+The architecture should allow future use of different models/providers.
+
+Homework should eventually integrate with ZakiLearn's planned agents:
+
+Teacher Agent
+Examiner Agent
+Mastery Agent
+Gap Detector
+Learning Planner
+
+But:
+
+Do not build the entire multi-agent system as part of this task.
+
+Build clean interfaces/data structures that allow future integration.
+
+33. Explicit V1 Exclusions
+
+Do NOT add the following during this implementation:
+
+Paper OCR
+Automatic scanning of handwritten homework
+New parent analytics system
+Separate Homework Timeline
+Autonomous curriculum modification
+Complete multi-agent infrastructure
+Unrelated ZakiLearn redesign
+Features not specified here
+
+These can be considered later.
+
+34. Existing System First
+
+Before writing code, inspect the current ZakiLearn codebase.
+
+Identify:
+
+Existing components that can be reused
+
+Existing components requiring modification
+
+New components required
+
+Existing database/data models that can be extended
+
+New fields/tables/models required
+
+Existing Timeline integration points
+
+Existing permissions that should be reused
+
+Potential conflicts with current behavior
+
+Do not duplicate functionality that already exists.
+
+35. Implementation Safety
+
+Before making changes:
+
+Provide an implementation plan.
+Explain what existing functionality will be modified.
+Identify any database/schema changes.
+Identify anything in this specification that conflicts with the current codebase.
+Preserve existing working functionality.
+Do not remove or replace existing features merely because a new implementation is easier.
+Make changes incrementally.
+After implementation, test the complete Teacher → Student → Results → Timeline workflow.
+Acceptance Criteria
+
+The Homework Module is complete for V1 when a teacher can successfully:
+
+Create one common homework manually and assign it to a class.
+
+Generate AI-personalized homework using Homework Mix.
+
+Set a class Homework Mix and receive green 100% validation before proceeding.
+
+Override Ali without affecting Noor or the class default.
+
+Create Hybrid homework containing common + personalized questions.
+
+Preview the exact assignment each student will receive.
+
+Send homework through ZakiLearn.
+
+Print common or personalized homework.
+
+Receive digital submissions.
+
+Grade automatically, through AI where configured, or manually depending on question type.
+
+Enter results for paper homework.
+
+See homework activity inside the existing student Timeline.
+
+Open the historical version of exactly what each student was assigned.

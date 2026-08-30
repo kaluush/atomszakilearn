@@ -1,0 +1,32 @@
+[
+    {
+        "student_id": 0,
+        "owner_role": "teacher",
+        "kind": "reward",
+        "goal": "Master five topics as a class this week",
+        "incentive": "No homework on Friday",
+        "effort_based": true,
+        "active": true,
+        "user_id": "1563703"
+    },
+    {
+        "student_id": 2,
+        "owner_role": "teacher",
+        "kind": "consequence",
+        "goal": "No improvement on multi-step word problems by Friday",
+        "incentive": "One extra practice set on Monday morning",
+        "effort_based": true,
+        "active": true,
+        "user_id": "1563703"
+    },
+    {
+        "student_id": 1,
+        "owner_role": "parent",
+        "kind": "reward",
+        "goal": "Practise on your own four evenings this week",
+        "incentive": "Saturday morning at the pool",
+        "effort_based": true,
+        "active": true,
+        "user_id": "1563703"
+    }
+]

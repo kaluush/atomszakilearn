@@ -1,0 +1,62 @@
+[
+    {
+        "profile_id": 8,
+        "kind": "repeated_failed_login",
+        "occurrences": 11,
+        "window_label": "11 failed sign-ins in 18 minutes",
+        "status": "open",
+        "detail": "Same account, three different devices. Worth a human look before any action."
+    },
+    {
+        "profile_id": 8,
+        "kind": "repeated_password_reset",
+        "occurrences": 6,
+        "window_label": "6 reset emails in 40 minutes",
+        "status": "open",
+        "detail": "Reset link requested repeatedly. Self-service reset stays available to the family."
+    },
+    {
+        "profile_id": 12,
+        "kind": "repeated_failed_login",
+        "occurrences": 7,
+        "window_label": "7 failed sign-ins in 25 minutes",
+        "status": "open",
+        "detail": "Likely a forgotten password on a shared tablet."
+    },
+    {
+        "profile_id": 22,
+        "kind": "repeated_password_reset",
+        "occurrences": 4,
+        "window_label": "4 reset emails in 2 hours",
+        "status": "reviewed",
+        "detail": "Parent confirmed by phone that they were changing devices.",
+        "reviewed_by": "Zaki Operations",
+        "review_note": "Normal behaviour. No action taken, account untouched."
+    },
+    {
+        "profile_id": 36,
+        "kind": "unusual_volume",
+        "occurrences": 32,
+        "window_label": "32 lesson drafts generated in one hour",
+        "status": "open",
+        "detail": "Unverified teacher account generating drafts far above the usual rate."
+    },
+    {
+        "profile_id": 14,
+        "kind": "repeated_failed_login",
+        "occurrences": 5,
+        "window_label": "5 failed sign-ins in 10 minutes",
+        "status": "dismissed",
+        "detail": "Child typing their own password for the first time.",
+        "reviewed_by": "Zaki Operations",
+        "review_note": "Dismissed, expected for a new learner."
+    },
+    {
+        "profile_id": 18,
+        "kind": "unusual_volume",
+        "occurrences": 19,
+        "window_label": "19 practice sessions started in 30 minutes",
+        "status": "open",
+        "detail": "Sessions opened and abandoned quickly. Could be a page-refresh loop rather than misuse."
+    }
+]

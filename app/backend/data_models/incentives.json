@@ -1,0 +1,41 @@
+{
+    "title": "incentives",
+    "type": "object",
+    "properties": {
+        "id": {
+            "type": "integer"
+        },
+        "user_id": {
+            "type": "string"
+        },
+        "student_id": {
+            "type": "integer",
+            "description": "0 means class-wide"
+        },
+        "owner_role": {
+            "type": "string",
+            "description": "teacher | parent"
+        },
+        "kind": {
+            "type": "string",
+            "description": "reward | consequence"
+        },
+        "goal": {
+            "type": "string"
+        },
+        "incentive": {
+            "type": "string"
+        },
+        "effort_based": {
+            "type": "boolean"
+        },
+        "active": {
+            "type": "boolean"
+        }
+    },
+    "required": [
+        "goal",
+        "incentive",
+        "user_id"
+    ]
+}

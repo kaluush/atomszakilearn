@@ -1,0 +1,34 @@
+[
+    {
+        "student_id": 0,
+        "subject": "english",
+        "topic": "en-grammar-subject-verb",
+        "is_today": true,
+        "source": "ai_topic",
+        "material_html": "",
+        "material_image_bucket": "",
+        "material_image_key": "",
+        "applies_to_mastery": true,
+        "explanation": "### Rule\nA verb has to match its subject. One thing takes a singular verb, and more than one thing takes a plural verb.\n\n### Examples\n- **My sister walks** to school. One sister, so the verb takes an -s.\n- **My sisters walk** to school. Two sisters, so the verb drops the -s.\n\n### Your turn\nFinish this sentence and say why you picked it: The books on the shelf ___ dusty.",
+        "explanation_style": "steps",
+        "regen_count": 1,
+        "practice_set": "[{\"id\":\"q1\",\"topic_id\":\"en-grammar-subject-verb\",\"concept\":\"plural subject with singular verb\",\"prompt\":\"The puppies ___ playing in the garden.\",\"choices\":[\"is\",\"are\",\"was\",\"am\"],\"answer\":\"are\",\"explanation\":\"Puppies is plural, so the verb is are.\"},{\"id\":\"q2\",\"topic_id\":\"en-grammar-subject-verb\",\"concept\":\"plural subject with singular verb\",\"prompt\":\"Each of the children ___ a turn to speak.\",\"choices\":[\"get\",\"gets\",\"are getting\",\"were\"],\"answer\":\"gets\",\"explanation\":\"Each points to one child at a time, so the verb stays singular.\"},{\"id\":\"q3\",\"topic_id\":\"en-grammar-subject-verb\",\"concept\":\"plural subject with singular verb\",\"prompt\":\"Write one sentence with a plural subject and explain why you chose that verb.\",\"answer\":\"Any sentence with a plural subject paired with a plural verb, plus a reason.\",\"explanation\":\"Naming the reason out loud is what makes the rule stick.\"}]",
+        "user_id": "1563703"
+    },
+    {
+        "student_id": 0,
+        "subject": "arabic",
+        "topic": "ar-grammar-definite",
+        "is_today": false,
+        "source": "own_material",
+        "material_html": "<h2 style=\"color:#0f766e\">التعريف بـ ال</h2><h3>What we covered in class</h3><p>The prefix <strong>ال</strong> makes a noun definite. <em>كتاب</em> means a book, and <strong>الكتاب</strong> means the book.</p><ul><li>بيت becomes البيت</li><li>قلم becomes القلم</li></ul>",
+        "material_image_bucket": "",
+        "material_image_key": "",
+        "applies_to_mastery": true,
+        "explanation": "### Rule\nAdding **ال** to the front of an Arabic noun turns it from *a thing* into *the thing*. A noun that already has ال does not take it again.\n\n### Examples\n- **قلم** means a pen, and **القلم** means the pen.\n- **بيت** means a house, and **البيت** means the house.\n\n### Your turn\nTake the word **مدرسة** and write the form that means *the school*.",
+        "explanation_style": "steps",
+        "regen_count": 0,
+        "practice_set": "[{\"id\":\"q1\",\"topic_id\":\"ar-grammar-definite\",\"concept\":\"adding al- to an already definite noun\",\"prompt\":\"Which form means the door?\",\"choices\":[\"باب\",\"الباب\",\"أبواب\",\"بابان\"],\"answer\":\"الباب\",\"explanation\":\"ال at the front makes the noun definite.\"},{\"id\":\"q2\",\"topic_id\":\"ar-grammar-definite\",\"concept\":\"adding al- to an already definite noun\",\"prompt\":\"Write the definite form of مدرسة and say what it means in English.\",\"answer\":\"المدرسة, meaning the school.\",\"explanation\":\"Attach ال to the start of the noun.\"}]",
+        "user_id": "1563703"
+    }
+]

@@ -1,0 +1,192 @@
+[
+    {
+        "channel": "meta_ads",
+        "campaign": "back-to-school-meta",
+        "region": "Gulf",
+        "day": "2026-06-01",
+        "amount_usd": 420.0,
+        "impressions": 88000,
+        "clicks": 2100,
+        "signups": 24
+    },
+    {
+        "channel": "meta_ads",
+        "campaign": "back-to-school-meta",
+        "region": "Gulf",
+        "day": "2026-07-01",
+        "amount_usd": 610.0,
+        "impressions": 124000,
+        "clicks": 3050,
+        "signups": 36
+    },
+    {
+        "channel": "meta_ads",
+        "campaign": "back-to-school-meta",
+        "region": "Gulf",
+        "day": "2026-08-01",
+        "amount_usd": 780.0,
+        "impressions": 152000,
+        "clicks": 3900,
+        "signups": 52
+    },
+    {
+        "channel": "meta_ads",
+        "campaign": "back-to-school-meta",
+        "region": "Egypt",
+        "day": "2026-07-01",
+        "amount_usd": 190.0,
+        "impressions": 61000,
+        "clicks": 1450,
+        "signups": 18
+    },
+    {
+        "channel": "meta_ads",
+        "campaign": "back-to-school-meta",
+        "region": "Egypt",
+        "day": "2026-08-01",
+        "amount_usd": 240.0,
+        "impressions": 73000,
+        "clicks": 1810,
+        "signups": 26
+    },
+    {
+        "channel": "google_ads",
+        "campaign": "math-boost-google",
+        "region": "Gulf",
+        "day": "2026-06-01",
+        "amount_usd": 350.0,
+        "impressions": 46000,
+        "clicks": 1400,
+        "signups": 15
+    },
+    {
+        "channel": "google_ads",
+        "campaign": "math-boost-google",
+        "region": "Gulf",
+        "day": "2026-07-01",
+        "amount_usd": 480.0,
+        "impressions": 58000,
+        "clicks": 1780,
+        "signups": 22
+    },
+    {
+        "channel": "google_ads",
+        "campaign": "math-boost-google",
+        "region": "Gulf",
+        "day": "2026-08-01",
+        "amount_usd": 520.0,
+        "impressions": 64000,
+        "clicks": 1960,
+        "signups": 29
+    },
+    {
+        "channel": "google_ads",
+        "campaign": "math-boost-google",
+        "region": "Egypt",
+        "day": "2026-08-01",
+        "amount_usd": 150.0,
+        "impressions": 31000,
+        "clicks": 900,
+        "signups": 13
+    },
+    {
+        "channel": "tiktok_ads",
+        "campaign": "tiktok-summer",
+        "region": "Gulf",
+        "day": "2026-06-01",
+        "amount_usd": 180.0,
+        "impressions": 210000,
+        "clicks": 4300,
+        "signups": 9
+    },
+    {
+        "channel": "tiktok_ads",
+        "campaign": "tiktok-summer",
+        "region": "Gulf",
+        "day": "2026-07-01",
+        "amount_usd": 260.0,
+        "impressions": 295000,
+        "clicks": 6100,
+        "signups": 12
+    },
+    {
+        "channel": "tiktok_ads",
+        "campaign": "tiktok-summer",
+        "region": "Gulf",
+        "day": "2026-08-01",
+        "amount_usd": 300.0,
+        "impressions": 331000,
+        "clicks": 6900,
+        "signups": 11
+    },
+    {
+        "channel": "tiktok_ads",
+        "campaign": "tiktok-summer",
+        "region": "UK",
+        "day": "2026-08-01",
+        "amount_usd": 120.0,
+        "impressions": 88000,
+        "clicks": 1700,
+        "signups": 5
+    },
+    {
+        "channel": "school_partner",
+        "campaign": "alnoor-school",
+        "region": "Gulf",
+        "day": "2026-06-01",
+        "amount_usd": 300.0,
+        "impressions": 0,
+        "clicks": 0,
+        "signups": 28
+    },
+    {
+        "channel": "school_partner",
+        "campaign": "alnoor-school",
+        "region": "Gulf",
+        "day": "2026-07-01",
+        "amount_usd": 300.0,
+        "impressions": 0,
+        "clicks": 0,
+        "signups": 31
+    },
+    {
+        "channel": "school_partner",
+        "campaign": "manarat-school",
+        "region": "Gulf",
+        "day": "2026-08-01",
+        "amount_usd": 450.0,
+        "impressions": 0,
+        "clicks": 0,
+        "signups": 47
+    },
+    {
+        "channel": "influencer",
+        "campaign": "parent-creator-collab",
+        "region": "Levant",
+        "day": "2026-07-01",
+        "amount_usd": 220.0,
+        "impressions": 54000,
+        "clicks": 2600,
+        "signups": 17
+    },
+    {
+        "channel": "influencer",
+        "campaign": "parent-creator-collab",
+        "region": "Levant",
+        "day": "2026-08-01",
+        "amount_usd": 260.0,
+        "impressions": 61000,
+        "clicks": 3100,
+        "signups": 21
+    },
+    {
+        "channel": "organic",
+        "campaign": "",
+        "region": "Gulf",
+        "day": "2026-08-01",
+        "amount_usd": 0.0,
+        "impressions": 0,
+        "clicks": 0,
+        "signups": 38
+    }
+]

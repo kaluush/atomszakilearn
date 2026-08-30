@@ -1,0 +1,40 @@
+{
+    "title": "mistake_resolutions",
+    "type": "object",
+    "description": "Quiet history of repeated-mistake flags a teacher has personally handled. One row per time a teacher marks a flagged concept as resolved for a student. Used to clear the alert from the teacher view and to recognise when the same mistake comes back later instead of counting from zero.",
+    "properties": {
+        "id": {
+            "type": "integer",
+            "description": "Primary key, autoincrement"
+        },
+        "student_id": {
+            "type": "integer",
+            "description": "Student the flag belongs to"
+        },
+        "concept": {
+            "type": "string",
+            "description": "Concept label that kept slipping, e.g. plural subject with singular verb"
+        },
+        "subject": {
+            "type": "string",
+            "description": "Subject key: english, math, science or arabic"
+        },
+        "misses_at_resolution": {
+            "type": "integer",
+            "description": "How many misses on this concept had accumulated when the teacher marked it handled"
+        },
+        "occurrence": {
+            "type": "integer",
+            "description": "Which time this concept has been flagged for this student: 1 for the first flag, 2 when it came back, and so on"
+        },
+        "note": {
+            "type": "string",
+            "description": "Optional short note from the teacher about how it was addressed"
+        }
+    },
+    "required": [
+        "id",
+        "student_id",
+        "concept"
+    ]
+}

@@ -1,0 +1,602 @@
+[
+    {
+        "profile_id": 1,
+        "role": "student",
+        "area": "practice",
+        "subject": "english",
+        "topic": "Reading comprehension",
+        "minutes": 22,
+        "interface_language": "ar",
+        "day": "2026-08-24"
+    },
+    {
+        "profile_id": 1,
+        "role": "student",
+        "area": "journey",
+        "subject": "english",
+        "topic": "Reading comprehension",
+        "minutes": 6,
+        "interface_language": "ar",
+        "day": "2026-08-25"
+    },
+    {
+        "profile_id": 1,
+        "role": "student",
+        "area": "practice",
+        "subject": "math",
+        "topic": "Fractions",
+        "minutes": 18,
+        "interface_language": "ar",
+        "day": "2026-08-26"
+    },
+    {
+        "profile_id": 1,
+        "role": "student",
+        "area": "practice",
+        "subject": "english",
+        "topic": "Reading comprehension",
+        "minutes": 25,
+        "interface_language": "ar",
+        "day": "2026-08-28"
+    },
+    {
+        "profile_id": 2,
+        "role": "student",
+        "area": "practice",
+        "subject": "math",
+        "topic": "Fractions",
+        "minutes": 30,
+        "interface_language": "en",
+        "day": "2026-08-24"
+    },
+    {
+        "profile_id": 2,
+        "role": "student",
+        "area": "exam_builder",
+        "subject": "math",
+        "topic": "Fractions",
+        "minutes": 4,
+        "interface_language": "en",
+        "day": "2026-08-25"
+    },
+    {
+        "profile_id": 2,
+        "role": "student",
+        "area": "practice",
+        "subject": "science",
+        "topic": "Plants and photosynthesis",
+        "minutes": 16,
+        "interface_language": "en",
+        "day": "2026-08-27"
+    },
+    {
+        "profile_id": 3,
+        "role": "student",
+        "area": "practice",
+        "subject": "english",
+        "topic": "Reading comprehension",
+        "minutes": 28,
+        "interface_language": "ar",
+        "day": "2026-08-24"
+    },
+    {
+        "profile_id": 3,
+        "role": "student",
+        "area": "journey",
+        "subject": "english",
+        "topic": "Reading comprehension",
+        "minutes": 5,
+        "interface_language": "ar",
+        "day": "2026-08-25"
+    },
+    {
+        "profile_id": 3,
+        "role": "student",
+        "area": "practice",
+        "subject": "math",
+        "topic": "Place value",
+        "minutes": 21,
+        "interface_language": "ar",
+        "day": "2026-08-26"
+    },
+    {
+        "profile_id": 5,
+        "role": "student",
+        "area": "practice",
+        "subject": "english",
+        "topic": "Reading comprehension",
+        "minutes": 33,
+        "interface_language": "ar",
+        "day": "2026-08-25"
+    },
+    {
+        "profile_id": 5,
+        "role": "student",
+        "area": "rewards",
+        "subject": "english",
+        "topic": "Reading comprehension",
+        "minutes": 3,
+        "interface_language": "ar",
+        "day": "2026-08-26"
+    },
+    {
+        "profile_id": 5,
+        "role": "student",
+        "area": "practice",
+        "subject": "science",
+        "topic": "Plants and photosynthesis",
+        "minutes": 19,
+        "interface_language": "ar",
+        "day": "2026-08-28"
+    },
+    {
+        "profile_id": 7,
+        "role": "student",
+        "area": "practice",
+        "subject": "math",
+        "topic": "Fractions",
+        "minutes": 24,
+        "interface_language": "ar",
+        "day": "2026-08-24"
+    },
+    {
+        "profile_id": 7,
+        "role": "student",
+        "area": "journey",
+        "subject": "math",
+        "topic": "Fractions",
+        "minutes": 7,
+        "interface_language": "ar",
+        "day": "2026-08-25"
+    },
+    {
+        "profile_id": 7,
+        "role": "student",
+        "area": "practice",
+        "subject": "english",
+        "topic": "Reading comprehension",
+        "minutes": 26,
+        "interface_language": "ar",
+        "day": "2026-08-27"
+    },
+    {
+        "profile_id": 9,
+        "role": "student",
+        "area": "practice",
+        "subject": "science",
+        "topic": "States of matter",
+        "minutes": 17,
+        "interface_language": "ar",
+        "day": "2026-08-24"
+    },
+    {
+        "profile_id": 9,
+        "role": "student",
+        "area": "practice",
+        "subject": "english",
+        "topic": "Reading comprehension",
+        "minutes": 23,
+        "interface_language": "ar",
+        "day": "2026-08-26"
+    },
+    {
+        "profile_id": 10,
+        "role": "student",
+        "area": "practice",
+        "subject": "math",
+        "topic": "Fractions",
+        "minutes": 29,
+        "interface_language": "en",
+        "day": "2026-08-25"
+    },
+    {
+        "profile_id": 10,
+        "role": "student",
+        "area": "practice",
+        "subject": "english",
+        "topic": "Sentence writing",
+        "minutes": 14,
+        "interface_language": "en",
+        "day": "2026-08-27"
+    },
+    {
+        "profile_id": 11,
+        "role": "student",
+        "area": "practice",
+        "subject": "english",
+        "topic": "Reading comprehension",
+        "minutes": 31,
+        "interface_language": "ar",
+        "day": "2026-08-24"
+    },
+    {
+        "profile_id": 11,
+        "role": "student",
+        "area": "journey",
+        "subject": "english",
+        "topic": "Reading comprehension",
+        "minutes": 5,
+        "interface_language": "ar",
+        "day": "2026-08-26"
+    },
+    {
+        "profile_id": 11,
+        "role": "student",
+        "area": "practice",
+        "subject": "math",
+        "topic": "Fractions",
+        "minutes": 20,
+        "interface_language": "ar",
+        "day": "2026-08-28"
+    },
+    {
+        "profile_id": 13,
+        "role": "student",
+        "area": "practice",
+        "subject": "science",
+        "topic": "Plants and photosynthesis",
+        "minutes": 18,
+        "interface_language": "ar",
+        "day": "2026-08-25"
+    },
+    {
+        "profile_id": 13,
+        "role": "student",
+        "area": "practice",
+        "subject": "english",
+        "topic": "Reading comprehension",
+        "minutes": 27,
+        "interface_language": "ar",
+        "day": "2026-08-26"
+    },
+    {
+        "profile_id": 15,
+        "role": "student",
+        "area": "practice",
+        "subject": "math",
+        "topic": "Fractions",
+        "minutes": 25,
+        "interface_language": "ar",
+        "day": "2026-08-24"
+    },
+    {
+        "profile_id": 15,
+        "role": "student",
+        "area": "practice",
+        "subject": "english",
+        "topic": "Reading comprehension",
+        "minutes": 30,
+        "interface_language": "ar",
+        "day": "2026-08-27"
+    },
+    {
+        "profile_id": 15,
+        "role": "student",
+        "area": "rewards",
+        "subject": "math",
+        "topic": "Fractions",
+        "minutes": 2,
+        "interface_language": "ar",
+        "day": "2026-08-28"
+    },
+    {
+        "profile_id": 16,
+        "role": "student",
+        "area": "practice",
+        "subject": "english",
+        "topic": "Sentence writing",
+        "minutes": 15,
+        "interface_language": "en",
+        "day": "2026-08-26"
+    },
+    {
+        "profile_id": 16,
+        "role": "student",
+        "area": "practice",
+        "subject": "math",
+        "topic": "Place value",
+        "minutes": 19,
+        "interface_language": "en",
+        "day": "2026-08-27"
+    },
+    {
+        "profile_id": 17,
+        "role": "student",
+        "area": "practice",
+        "subject": "english",
+        "topic": "Reading comprehension",
+        "minutes": 24,
+        "interface_language": "ar",
+        "day": "2026-08-25"
+    },
+    {
+        "profile_id": 17,
+        "role": "student",
+        "area": "practice",
+        "subject": "arabic",
+        "topic": "Arabic grammar basics",
+        "minutes": 11,
+        "interface_language": "ar",
+        "day": "2026-08-28"
+    },
+    {
+        "profile_id": 19,
+        "role": "student",
+        "area": "practice",
+        "subject": "science",
+        "topic": "States of matter",
+        "minutes": 16,
+        "interface_language": "ar",
+        "day": "2026-08-26"
+    },
+    {
+        "profile_id": 20,
+        "role": "student",
+        "area": "practice",
+        "subject": "math",
+        "topic": "Fractions",
+        "minutes": 22,
+        "interface_language": "en",
+        "day": "2026-08-28"
+    },
+    {
+        "profile_id": 21,
+        "role": "parent",
+        "area": "parent_note",
+        "subject": "english",
+        "topic": "Reading comprehension",
+        "minutes": 6,
+        "interface_language": "ar",
+        "day": "2026-08-25"
+    },
+    {
+        "profile_id": 21,
+        "role": "parent",
+        "area": "celebrations",
+        "subject": "english",
+        "topic": "Reading comprehension",
+        "minutes": 4,
+        "interface_language": "ar",
+        "day": "2026-08-28"
+    },
+    {
+        "profile_id": 22,
+        "role": "parent",
+        "area": "parent_note",
+        "subject": "math",
+        "topic": "Fractions",
+        "minutes": 5,
+        "interface_language": "en",
+        "day": "2026-08-25"
+    },
+    {
+        "profile_id": 23,
+        "role": "parent",
+        "area": "parent_note",
+        "subject": "english",
+        "topic": "Reading comprehension",
+        "minutes": 7,
+        "interface_language": "ar",
+        "day": "2026-08-26"
+    },
+    {
+        "profile_id": 25,
+        "role": "parent",
+        "area": "parent_note",
+        "subject": "science",
+        "topic": "Plants and photosynthesis",
+        "minutes": 6,
+        "interface_language": "ar",
+        "day": "2026-08-27"
+    },
+    {
+        "profile_id": 25,
+        "role": "parent",
+        "area": "rewards",
+        "subject": "science",
+        "topic": "Plants and photosynthesis",
+        "minutes": 3,
+        "interface_language": "ar",
+        "day": "2026-08-28"
+    },
+    {
+        "profile_id": 26,
+        "role": "parent",
+        "area": "celebrations",
+        "subject": "math",
+        "topic": "Fractions",
+        "minutes": 4,
+        "interface_language": "ar",
+        "day": "2026-08-24"
+    },
+    {
+        "profile_id": 28,
+        "role": "parent",
+        "area": "parent_note",
+        "subject": "math",
+        "topic": "Fractions",
+        "minutes": 5,
+        "interface_language": "en",
+        "day": "2026-08-26"
+    },
+    {
+        "profile_id": 29,
+        "role": "parent",
+        "area": "parent_note",
+        "subject": "english",
+        "topic": "Reading comprehension",
+        "minutes": 8,
+        "interface_language": "ar",
+        "day": "2026-08-28"
+    },
+    {
+        "profile_id": 30,
+        "role": "parent",
+        "area": "celebrations",
+        "subject": "english",
+        "topic": "Reading comprehension",
+        "minutes": 3,
+        "interface_language": "ar",
+        "day": "2026-08-27"
+    },
+    {
+        "profile_id": 31,
+        "role": "parent",
+        "area": "parent_note",
+        "subject": "math",
+        "topic": "Fractions",
+        "minutes": 6,
+        "interface_language": "ar",
+        "day": "2026-08-28"
+    },
+    {
+        "profile_id": 32,
+        "role": "parent",
+        "area": "parent_note",
+        "subject": "english",
+        "topic": "Reading comprehension",
+        "minutes": 5,
+        "interface_language": "ar",
+        "day": "2026-08-27"
+    },
+    {
+        "profile_id": 33,
+        "role": "teacher",
+        "area": "lesson_builder",
+        "subject": "english",
+        "topic": "Reading comprehension",
+        "minutes": 34,
+        "interface_language": "ar",
+        "day": "2026-08-24"
+    },
+    {
+        "profile_id": 33,
+        "role": "teacher",
+        "area": "exam_builder",
+        "subject": "english",
+        "topic": "Reading comprehension",
+        "minutes": 21,
+        "interface_language": "ar",
+        "day": "2026-08-25"
+    },
+    {
+        "profile_id": 33,
+        "role": "teacher",
+        "area": "dashboard",
+        "subject": "english",
+        "topic": "Reading comprehension",
+        "minutes": 9,
+        "interface_language": "ar",
+        "day": "2026-08-26"
+    },
+    {
+        "profile_id": 33,
+        "role": "teacher",
+        "area": "curriculum_review",
+        "subject": "english",
+        "topic": "Reading comprehension",
+        "minutes": 12,
+        "interface_language": "ar",
+        "day": "2026-08-28"
+    },
+    {
+        "profile_id": 34,
+        "role": "teacher",
+        "area": "lesson_builder",
+        "subject": "math",
+        "topic": "Fractions",
+        "minutes": 29,
+        "interface_language": "en",
+        "day": "2026-08-24"
+    },
+    {
+        "profile_id": 34,
+        "role": "teacher",
+        "area": "exam_builder",
+        "subject": "math",
+        "topic": "Fractions",
+        "minutes": 18,
+        "interface_language": "en",
+        "day": "2026-08-26"
+    },
+    {
+        "profile_id": 34,
+        "role": "teacher",
+        "area": "dashboard",
+        "subject": "math",
+        "topic": "Fractions",
+        "minutes": 11,
+        "interface_language": "en",
+        "day": "2026-08-28"
+    },
+    {
+        "profile_id": 35,
+        "role": "teacher",
+        "area": "lesson_builder",
+        "subject": "science",
+        "topic": "Plants and photosynthesis",
+        "minutes": 26,
+        "interface_language": "ar",
+        "day": "2026-08-25"
+    },
+    {
+        "profile_id": 35,
+        "role": "teacher",
+        "area": "dashboard",
+        "subject": "science",
+        "topic": "Plants and photosynthesis",
+        "minutes": 8,
+        "interface_language": "ar",
+        "day": "2026-08-27"
+    },
+    {
+        "profile_id": 36,
+        "role": "teacher",
+        "area": "lesson_builder",
+        "subject": "arabic",
+        "topic": "Arabic grammar basics",
+        "minutes": 14,
+        "interface_language": "ar",
+        "day": "2026-08-26"
+    },
+    {
+        "profile_id": 37,
+        "role": "teacher",
+        "area": "exam_builder",
+        "subject": "english",
+        "topic": "Sentence writing",
+        "minutes": 17,
+        "interface_language": "en",
+        "day": "2026-08-27"
+    },
+    {
+        "profile_id": 37,
+        "role": "teacher",
+        "area": "curriculum_review",
+        "subject": "english",
+        "topic": "Sentence writing",
+        "minutes": 10,
+        "interface_language": "en",
+        "day": "2026-08-28"
+    },
+    {
+        "profile_id": 39,
+        "role": "teacher",
+        "area": "lesson_builder",
+        "subject": "math",
+        "topic": "Place value",
+        "minutes": 22,
+        "interface_language": "en",
+        "day": "2026-08-27"
+    },
+    {
+        "profile_id": 40,
+        "role": "admin",
+        "area": "dashboard",
+        "subject": "",
+        "topic": "",
+        "minutes": 16,
+        "interface_language": "en",
+        "day": "2026-08-28"
+    }
+]

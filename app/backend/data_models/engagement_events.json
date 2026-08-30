@@ -1,0 +1,44 @@
+{
+    "title": "engagement_events",
+    "type": "object",
+    "description": "One visit to one area of the app, used for time-spent, language, subject and retention analytics across every role.",
+    "properties": {
+        "id": {
+            "type": "integer"
+        },
+        "profile_id": {
+            "type": "integer"
+        },
+        "role": {
+            "type": "string",
+            "description": "student | teacher | parent | admin"
+        },
+        "area": {
+            "type": "string",
+            "description": "lesson_builder | exam_builder | practice | journey | parent_note | celebrations | curriculum_review | dashboard | rewards"
+        },
+        "subject": {
+            "type": "string"
+        },
+        "topic": {
+            "type": "string"
+        },
+        "minutes": {
+            "type": "integer"
+        },
+        "interface_language": {
+            "type": "string",
+            "description": "en | ar"
+        },
+        "day": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+        }
+    },
+    "required": [
+        "profile_id",
+        "role",
+        "area",
+        "day"
+    ]
+}

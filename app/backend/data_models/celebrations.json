@@ -1,0 +1,49 @@
+{
+    "title": "celebrations",
+    "type": "object",
+    "properties": {
+        "id": {
+            "type": "integer"
+        },
+        "user_id": {
+            "type": "string"
+        },
+        "student_id": {
+            "type": "integer"
+        },
+        "subject": {
+            "type": "string"
+        },
+        "topic": {
+            "type": "string"
+        },
+        "kind": {
+            "type": "string",
+            "description": "mastery | effort_shoutout | quality_shoutout | instant_message"
+        },
+        "message": {
+            "type": "string"
+        },
+        "from_role": {
+            "type": "string",
+            "description": "teacher | parent | system"
+        },
+        "ai_drafted": {
+            "type": "boolean"
+        },
+        "seen_by_student": {
+            "type": "boolean"
+        },
+        "public_shoutout": {
+            "type": "boolean"
+        },
+        "hide_score": {
+            "type": "boolean"
+        }
+    },
+    "required": [
+        "student_id",
+        "kind",
+        "user_id"
+    ]
+}

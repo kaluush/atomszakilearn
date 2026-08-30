@@ -1,0 +1,48 @@
+{
+    "title": "mastery_records",
+    "type": "object",
+    "properties": {
+        "id": {
+            "type": "integer"
+        },
+        "user_id": {
+            "type": "string"
+        },
+        "student_id": {
+            "type": "integer"
+        },
+        "subject": {
+            "type": "string"
+        },
+        "topic": {
+            "type": "string"
+        },
+        "status": {
+            "type": "string",
+            "description": "improving | mastered"
+        },
+        "correct_count": {
+            "type": "integer"
+        },
+        "attempt_count": {
+            "type": "integer"
+        },
+        "best_streak": {
+            "type": "integer"
+        },
+        "mastered_via_self_practice": {
+            "type": "boolean"
+        },
+        "counts_toward_official": {
+            "type": "boolean"
+        },
+        "last_concept_missed": {
+            "type": "string"
+        }
+    },
+    "required": [
+        "student_id",
+        "topic",
+        "user_id"
+    ]
+}
