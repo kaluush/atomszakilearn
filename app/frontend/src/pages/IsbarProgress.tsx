@@ -4,7 +4,7 @@
  * program. Nothing else in V1.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { errorText } from '@/lib/zaki';
+import { errorText as baseErrorText } from '@/lib/zaki';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { useAuth } from '@/components/zaki-ui';
@@ -23,6 +23,9 @@ import {
   loadSkills,
   timeInProgram,
 } from '@/lib/isbar';
+
+/** Adult-facing wording for failures on this screen. */
+const errorText = (error: unknown) => baseErrorText(error, 'learner');
 
 export default function IsbarProgress() {
   const { state, user } = useAuth();

@@ -888,29 +888,54 @@ function deepDetail(value: unknown, depth = 0): string {
   return '';
 }
 
-/** Turn known infrastructure failures into something a teacher can act on. */
-function friendlyReason(raw: string): string {
+/**
+ * Who is reading the message. A teacher gets homework wording and a recovery
+ * action on their own draft; an adult self-learner must never be told to
+ * "rebuild versions" for a class they are not part of.
+ */
+export type ErrorAudience = 'teacher' | 'learner' | 'admin';
+
+/** Turn known infrastructure failures into something the reader can act on. */
+function friendlyReason(raw: string, audience: ErrorAudience): string {
   const text = raw.toLowerCase();
+  const pick = (teacher: string, learner: string, admin: string) =>
+    audience === 'learner' ? learner : audience === 'admin' ? admin : teacher;
   if (text.includes('balance') && (text.includes('insufficient') || text.includes('top up'))) {
-    return 'Zaki could not write the questions because the AI balance has run out. Top up in settings, then use "Rebuild all versions". Your draft and your own questions are safe.';
+    return pick(
+      'Zaki could not write the questions because the AI balance has run out. Top up in settings, then use "Rebuild all versions". Your draft and your own questions are safe.',
+      'The AI balance on this platform has run out, so no new questions can be written right now. Once it is topped up in settings you can carry on. Your goal and your progress are saved.',
+      'The AI balance has run out, so every AI-backed feature is failing platform-wide until it is topped up in settings. Saved data is unaffected.',
+    );
   }
   if (text.includes('not configured')) {
-    return 'The AI service is not configured yet, so Zaki cannot draft questions right now. Your own questions still work.';
+    return pick(
+      'The AI service is not configured yet, so Zaki cannot draft questions right now. Your own questions still work.',
+      'The AI service is not set up yet, so no new questions can be written right now. Your goal and your progress are saved.',
+      'The AI service is not configured yet, so AI-backed features are unavailable platform-wide. Saved data is unaffected.',
+    );
   }
   if (text.includes('rate limit') || text.includes('too many requests')) {
-    return 'The AI service is busy right now. Wait a moment, then retry the students that need it.';
+    return pick(
+      'The AI service is busy right now. Wait a moment, then retry the students that need it.',
+      'The AI service is busy right now. Wait a moment, then try again.',
+      'The AI service is rate limiting requests right now. Wait a moment, then retry.',
+    );
   }
   if (text.includes('timeout') || text.includes('timed out')) {
-    return 'That request took too long and stopped. Retry the students that need it.';
+    return pick(
+      'That request took too long and stopped. Retry the students that need it.',
+      'That took too long and stopped. Try again when you are ready.',
+      'That request timed out. Retry it.',
+    );
   }
   return raw;
 }
 
-export function errorText(error: unknown): string {
+export function errorText(error: unknown, audience: ErrorAudience = 'teacher'): string {
   const detail = deepDetail(error);
-  if (detail) return friendlyReason(detail);
+  if (detail) return friendlyReason(detail, audience);
   const message = (error as { message?: string })?.message;
-  return message ? friendlyReason(message) : 'Something went wrong';
+  return message ? friendlyReason(message, audience) : 'Something went wrong';
 }
 
 /* ------------------------------------------------------------------ AI layer */

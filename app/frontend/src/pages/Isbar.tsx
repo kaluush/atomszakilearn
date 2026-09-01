@@ -21,7 +21,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
-import { SUBJECTS, SUBJECT_ORDER, SubjectKey, errorText } from '@/lib/zaki';
+import { SUBJECTS, SUBJECT_ORDER, SubjectKey, errorText as baseErrorText } from '@/lib/zaki';
 import { useAuth } from '@/components/zaki-ui';
 import {
   IsbarBusy,
@@ -70,6 +70,12 @@ import {
   updateLearner,
 } from '@/lib/isbar';
 import { client } from '@/lib/zaki';
+
+/**
+ * Isbar speaks to an adult learning alone, so failures are phrased for them and
+ * never mention classes, students or rebuilding homework versions.
+ */
+const errorText = (error: unknown) => baseErrorText(error, 'learner');
 
 type Stage = 'loading' | 'goal' | 'placement' | 'building' | 'home';
 

@@ -17,7 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
-import { errorText } from '@/lib/zaki';
+import { errorText as baseErrorText } from '@/lib/zaki';
 import { AppShell, EmptyState, LoadingRows, SectionTitle } from '@/components/zaki-ui';
 import {
   ADMIN_TABS,
@@ -38,7 +38,8 @@ import {
   today,
 } from '@/lib/isbar';
 
-
+/** Executive wording: platform-wide impact, not one teacher's draft. */
+const errorText = (error: unknown) => baseErrorText(error, 'admin');
 
 function AlertRow({ alert }: { alert: IsbarAlert }) {
   return (

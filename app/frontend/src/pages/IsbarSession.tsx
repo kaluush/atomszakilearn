@@ -17,7 +17,7 @@ import { Check, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import { SubjectKey, errorText } from '@/lib/zaki';
+import { SubjectKey, errorText as baseErrorText } from '@/lib/zaki';
 import { useAuth } from '@/components/zaki-ui';
 import {
   IsbarBusy,
@@ -66,6 +66,9 @@ import {
   updateSkill,
   goalKeyOf,
 } from '@/lib/isbar';
+
+/** Adult-facing wording: no class, student or homework-version language. */
+const errorText = (error: unknown) => baseErrorText(error, 'learner');
 
 type Phase = 'loading' | 'teach' | 'practice' | 'mastery' | 'review' | 'repair' | 'done';
 
