@@ -1,0 +1,50 @@
+{
+    "title": "isbar_learners",
+    "type": "object",
+    "description": "One row per adult self-learner in Zaki Isbar. Credentials stay in Atoms Cloud auth; this row only holds Isbar-specific learner state.",
+    "properties": {
+        "id": {
+            "type": "integer",
+            "description": "autoincrement primary key"
+        },
+        "user_id": {
+            "type": "string",
+            "description": "owning auth user"
+        },
+        "display_name": {
+            "type": "string"
+        },
+        "language": {
+            "type": "string",
+            "description": "explanation language code, e.g. en | so. Configurable list lives in isbar_settings.languages"
+        },
+        "session_pref": {
+            "type": "integer",
+            "description": "last chosen session length in minutes. 0 means no limit."
+        },
+        "subscription_status": {
+            "type": "string",
+            "description": "trial | active | none. Billing itself is off in V1."
+        },
+        "trial_start_day": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+        },
+        "first_goal_day": {
+            "type": "string",
+            "description": "YYYY-MM-DD, the day this learner created their first goal"
+        },
+        "last_active_day": {
+            "type": "string",
+            "description": "YYYY-MM-DD, used for the smart-return absence check"
+        },
+        "needs_support": {
+            "type": "boolean",
+            "description": "true when at least one skill is marked Needs Support"
+        }
+    },
+    "required": [
+        "user_id",
+        "display_name"
+    ]
+}

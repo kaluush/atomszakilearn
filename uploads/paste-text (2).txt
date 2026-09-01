@@ -1,0 +1,203 @@
+Zaki Isbar V1 — Build Specification
+1. What This Is
+
+Zaki Isbar is a self-directed adult learning module inside the ZakiLearn app. No teacher or parent is involved — an adult learner sets a goal, gets placed, follows an AI-guided path, learns, practices, gets corrected, proves mastery, and comes back later to review what they learned.
+
+Build this as its own module with its own routes. Do not redesign or touch existing ZakiLearn features (kids' curriculum, teacher console, parent view, homework module) — those are separate and already built. Reuse existing authentication, student/user profile structure, and design system/components wherever they already exist.
+
+2. Signup & Account Type
+
+Add a fourth account type: "Self" (alongside existing Teacher, Parent, Student types).
+
+No invite code required — a self-learner signs up entirely independently.
+No teacher or parent is attached to a Self account.
+Kids/students still cannot self-register — their accounts are still only created by a teacher or parent. This rule is unchanged; Self signup applies only to adult self-learners.
+3. Core Loop
+
+Every Isbar learner moves through this loop:
+
+Choose a goal → get placed → receive a learning path → learn → practice → get corrected → prove mastery → leave anytime → return later → review what might be forgotten → continue.
+
+4. Feature 1 — Goal Setup
+
+Learner can:
+
+Select a subject
+Select an existing topic if one is available
+Or type a simple goal in their own words (e.g. "improve my English," "learn fractions," "improve reading comprehension")
+
+Store: learner ID, subject/topic if selected, goal text, target skill if known, status, created date.
+
+5. Feature 2 — Placement Check
+
+Before starting, run a short adaptive placement assessment.
+
+Roughly 5–15 questions, adjusting based on answers — stop early once there's enough evidence, don't force a fixed question count.
+Allow "I already know this" as a response at any point, to skip ahead.
+Output is a specific starting point (e.g. "Recommended starting point: Equivalent Fractions"), never a grade-level label (e.g. never "You are Grade 4").
+Internally record: recommended starting skill, skills already known, weak skills, prerequisite gaps.
+6. Feature 3 — Learning Path
+
+After placement, generate an ordered path of skills to work through.
+
+Main home-screen action: "Continue Learning" — the learner should never have to decide what to do next themselves.
+Under it, show what's next in plain language (e.g. "Next: Equivalent Fractions — about 10 minutes").
+Group the path into sequential levels (Level 1, 2, 3...), so completing a level is a clear, visible milestone — not just a percentage climbing.
+No graph/network visualization in V1 — keep this simple and linear-feeling to the learner.
+7. Feature 4 — AI Teacher
+
+The AI teaches the current skill in the learner's session. It must support:
+
+Explain the concept
+Explain more simply
+Give an example
+Break into smaller steps
+Ask the learner questions (Socratic-style guidance rather than instantly giving answers)
+Switch between Somali and English explanations
+
+Language must be built as a flexible, configurable setting from day one — not hardcoded to Somali/English only. Launch with Somali, but the system should support adding more languages later (e.g. Swahili) without a redesign.
+
+Learner controls, available on every lesson:
+
+"I don't understand"
+"I already know this"
+"Give me an example"
+"Explain in Somali / Explain in English"
+
+Hint system, used when a learner is stuck on a practice question:
+
+Hint 1 — small clue
+Hint 2 — stronger clue
+Hint 3 — a guided first step
+Full explanation — only if still stuck after hints
+
+Track how much hint help a learner needed on each attempt — this matters for mastery scoring (see Feature 6).
+
+8. Feature 5 — Practice & Mistake Correction
+
+Every lesson includes active practice questions generated from the current skill — multiple choice, short answer, fill-in-the-blank, or calculation depending on subject.
+
+Never repeat the exact same question twice in a row.
+On a wrong answer: identify the likely cause, give targeted feedback addressing that specific gap, then give a new, different question — not the same one reworded.
+9. Feature 6 — Mastery Tracking
+
+Three learner-facing mastery states per skill:
+
+In Progress — still developing
+Mastered With Guidance — succeeded, but needed meaningful hints/help
+Mastered Independently — succeeded without hints or answer reveals
+
+Rule: completing a lesson is never enough on its own to earn "Mastered Independently." That status requires:
+
+A fresh question (not seen before)
+No hints used
+No answer given away
+Correct, independent performance
+10. Feature 7 — Spaced Mastery Review (core differentiator — build this properly)
+
+After a learner reaches "Mastered Independently" on a skill, automatically schedule future rechecks of that same skill.
+
+Use a configurable interval schedule — starting example: 1 day, 4 days, 10 days, 30 days after mastery (make these numbers configurable, not hardcoded).
+Each future check must use a new question in a new context, not the original question repeated.
+Example: originally taught "What is 20% of 100?" — later review might ask "A $50 item is discounted 20%. How much is the discount?"
+If the review is passed: record it as retained, keep the mastered status, push the next review further out.
+If the review is failed: mark the skill as needing review (don't erase prior history), give a short repair activity, let the learner retry, then re-check sooner than the normal schedule.
+11. Feature 8 — Flexible Sessions
+
+At the start of a session, let the learner pick how much time they have: 5 minutes / 15 minutes / 30 minutes / no limit — continue normally.
+
+The system fits how much content/practice/review fits in that time — it never lowers the quality bar for a shorter session, only the amount attempted.
+Auto-save progress continuously so a learner can leave mid-session at any point without losing anything.
+12. Feature 9 — Smart Return After Absence
+
+When a learner comes back after being away for a while, don't just resume blindly.
+
+Configurable absence thresholds — starting example: 7+ days away triggers a brief retention check; 21+ days triggers a stronger one.
+On return: ask a few short questions on recently-learned material, update what's retained vs. weakened, give a short repair activity if something's slipped, then continue the normal path.
+Never force a full restart just because time passed.
+13. Escalation When the AI Can't Get Through
+
+If a learner is stuck on a skill despite the AI trying different explanation approaches and hints:
+
+Try an alternate explanation approach
+Check whether a prerequisite skill is the real gap, and repair that first if so
+Re-attempt the original skill
+If still unresolved, mark the skill "Needs Support" rather than pretending it's fine
+
+Pattern-level flag: if roughly 10 or more different learners all get stuck on the same skill despite the AI trying multiple explanation angles, this is a signal that the AI's explanation of that specific skill is weak — not the learners. Flag this to the Executive Panel (below) so a real, verified teacher (not a general admin) can review and improve that explanation once, centrally, benefiting every future learner who reaches that skill.
+
+14. Trust Rules (apply throughout)
+The AI is not the sole source of truth — ground generated content in existing approved curriculum/material where it exists, rather than generating everything from scratch every time.
+Teaching mode and mastery-checking mode are different modes. Teaching can be generous — hints, examples, translations, multiple tries. Mastery-checking must be strict — see Feature 6's independent-mastery rule.
+Never let the system fake or grant mastery just to keep a learner moving forward. If a skill genuinely isn't landing, it becomes "Needs Support," not a false "Mastered."
+Avoid infinite AI-explanation loops on a stuck learner — follow the escalation steps in Feature 13 rather than repeating the same approach indefinitely.
+15. Progress Screen (learner-facing)
+
+Keep this simple — one screen showing:
+
+Current goal
+Current level
+Skills: Mastered Independently / Mastered With Guidance / In Progress (counts)
+Reviews due
+Recent activity
+Overall course-completion percentage
+Time in program (e.g. "3 weeks in")
+
+No advanced analytics dashboard for the learner in V1.
+
+16. Interface Tone
+
+Isbar's tone is distinct from ZakiLearn's kids' app:
+
+No gamified mascot
+No "still improving" framing (that's the kids'-app language)
+No parent celebration/notification features — there is no parent in this flow
+Simpler, more dignified — built for a busy adult with limited time, not a child
+17. Executive Panel — Isbar Section
+
+Add an Isbar section to the app's executive/admin panel (build this section even if the rest of the executive panel already exists or is being built separately). Keep it small — a handful of clear signals, not a wall of metrics.
+
+Top summary cards (six):
+
+Active learners (today / 7 days / 30 days)
+New learners (learners who created their first goal)
+Independent mastery rate (independent mastery events ÷ total mastery attempts)
+Spaced Mastery retention rate (% of scheduled reviews passed) — this is the single most important Isbar health signal
+Learners currently marked "Needs Support"
+AI/system error rate
+
+Alerts (not a full dashboard): a short, actionable list surfaced automatically, e.g. "Retention on [skill] dropped below threshold," "[N] learners flagged Needs Support," "Repeated confusion spike on [skill]." Alert thresholds should be configurable, not hardcoded.
+
+Curriculum review: a place where verified teachers (not general admins) can review and reorder the AI-drafted skill path/curriculum before it goes live to learners.
+
+Deeper analytics (tutor effectiveness breakdowns, placement quality metrics, engagement-vs-mastery correlation, detailed AI-cost-per-skill tracking) are intentionally NOT part of V1 — these should be considered only after there's real usage data to make them meaningful. Design the data being collected so these can be added later without a rebuild, but do not build the dashboards themselves now.
+
+18. Monetization
+
+Isbar is a paid product, separate from the free kids' app.
+
+Do not build final pricing/billing logic in V1.
+Design account/subscription structure so pricing (upfront charge vs. free trial period, exact rate) can be configured and turned on later via the executive panel, once there's enough real usage data to set it properly.
+19. Explicitly Out of Scope for V1
+
+Do not build any of the following in this version, even if they seem natural extensions:
+
+Knowledge-graph / network visualization of skills
+Camera-based learning
+Community or social features
+Full learner portfolios
+Gamification systems, badges, leaderboards
+Pronunciation/audio correction platform
+Conversation simulator
+Learning journals / large notes system
+Predictive forgetting models
+Certificates
+Marketplace features
+
+Design the data structures so these could be added later, but do not implement them now.
+
+20. V1 Acceptance Test
+
+Isbar V1 is not done until this full scenario works reliably, start to finish:
+
+A new learner signs up as a Self account, sets a goal ("learn fractions"), completes a short placement check that correctly identifies they know basics but struggle with equivalent fractions, gets a path with equivalent fractions first, picks a 15-minute session, gets taught the concept, says "I don't understand," gets a different explanation with an example, practices, makes a mistake, gets corrected with a fresh question, succeeds, gets an independent mastery check with no hints, passes it, gets marked "Mastered Independently," gets a review scheduled for a few days later, leaves the app, returns days later, gets a new (not repeated) question on that same skill, and either passes (retained, next review pushed out) or fails (marked for review, gets a short repair, retries). The Executive Panel reflects the session, the mastery event, and the review outcome.

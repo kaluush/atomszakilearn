@@ -1,0 +1,84 @@
+{
+    "title": "isbar_skills",
+    "type": "object",
+    "description": "One ordered step of a goal's learning path, carrying mastery state and the spaced-review schedule.",
+    "properties": {
+        "id": {
+            "type": "integer",
+            "description": "autoincrement primary key"
+        },
+        "user_id": {
+            "type": "string"
+        },
+        "goal_id": {
+            "type": "integer"
+        },
+        "position": {
+            "type": "integer",
+            "description": "order inside the path, 1-based"
+        },
+        "level": {
+            "type": "integer",
+            "description": "which level this skill belongs to"
+        },
+        "title": {
+            "type": "string"
+        },
+        "concept": {
+            "type": "string",
+            "description": "short reusable skill label shared across learners, used for pattern-level flags"
+        },
+        "topic_id": {
+            "type": "string"
+        },
+        "minutes_estimate": {
+            "type": "integer"
+        },
+        "status": {
+            "type": "string",
+            "description": "locked | in_progress | mastered_guided | mastered_independent | needs_review | needs_support"
+        },
+        "attempts": {
+            "type": "integer"
+        },
+        "hints_used": {
+            "type": "integer",
+            "description": "hint help taken on the current run, feeds the independent-mastery rule"
+        },
+        "mastered_day": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+        },
+        "review_stage": {
+            "type": "integer",
+            "description": "index into the configurable review interval list"
+        },
+        "next_review_day": {
+            "type": "string",
+            "description": "YYYY-MM-DD when this skill is next rechecked"
+        },
+        "retained_count": {
+            "type": "integer"
+        },
+        "failed_reviews": {
+            "type": "integer"
+        },
+        "seen_prompts": {
+            "type": "string",
+            "description": "JSON array of question prompts already shown, so no question repeats"
+        },
+        "stuck_rounds": {
+            "type": "integer",
+            "description": "how many different explanation approaches have been tried"
+        },
+        "explanation_flagged": {
+            "type": "boolean",
+            "description": "true when this skill's explanation was flagged for teacher review"
+        }
+    },
+    "required": [
+        "user_id",
+        "goal_id",
+        "title"
+    ]
+}

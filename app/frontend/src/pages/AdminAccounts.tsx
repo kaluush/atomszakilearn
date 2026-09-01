@@ -56,7 +56,7 @@ import {
   setTeacherVerified,
 } from '@/lib/admin';
 
-const ROLE_OPTIONS: PlatformRole[] = ['student', 'teacher', 'parent', 'admin'];
+const ROLE_OPTIONS: PlatformRole[] = ['student', 'teacher', 'parent', 'self', 'admin'];
 
 function StatusActionDialog({
   profile,

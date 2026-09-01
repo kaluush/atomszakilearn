@@ -10,9 +10,13 @@ import { AttemptRow, client, weekKeyOf, weekStartOf } from './zaki';
 
 /* ------------------------------------------------------------------- types */
 
-export type PlatformRole = 'student' | 'teacher' | 'parent' | 'admin';
+/**
+ * "self" is the Zaki Isbar adult self-learner. It has no teacher and no parent
+ * attached. Kids still cannot self-register — that rule is unchanged.
+ */
+export type PlatformRole = 'student' | 'teacher' | 'parent' | 'self' | 'admin';
 
-export const LEARNER_FACING_ROLES: PlatformRole[] = ['student', 'teacher', 'parent'];
+export const LEARNER_FACING_ROLES: PlatformRole[] = ['student', 'teacher', 'parent', 'self'];
 
 export type AccountStatus = 'active' | 'disabled' | 'deleted';
 

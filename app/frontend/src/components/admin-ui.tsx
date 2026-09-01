@@ -30,6 +30,7 @@ export const ADMIN_TABS: ShellTab[] = [
   { to: '/admin', label: 'Executive' },
   { to: '/admin/accounts', label: 'Accounts' },
   { to: '/admin/curriculum', label: 'Curriculum review' },
+  { to: '/admin/isbar', label: 'Isbar' },
 ];
 
 /* ---------------------------------------------------------------- identity */

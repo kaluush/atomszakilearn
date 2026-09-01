@@ -1,0 +1,49 @@
+{
+    "title": "isbar_events",
+    "type": "object",
+    "description": "Append-only Isbar activity log. Feeds the learner's recent activity and the executive panel signals.",
+    "properties": {
+        "id": {
+            "type": "integer",
+            "description": "autoincrement primary key"
+        },
+        "user_id": {
+            "type": "string"
+        },
+        "learner_id": {
+            "type": "integer"
+        },
+        "goal_id": {
+            "type": "integer"
+        },
+        "skill_id": {
+            "type": "integer"
+        },
+        "concept": {
+            "type": "string"
+        },
+        "kind": {
+            "type": "string",
+            "description": "goal | placement | session | teach | practice | mastery | review | return_check | stuck | support | error"
+        },
+        "outcome": {
+            "type": "string",
+            "description": "independent | guided | passed | failed | ok | flagged | error"
+        },
+        "detail": {
+            "type": "string",
+            "description": "one plain-language line"
+        },
+        "minutes": {
+            "type": "integer"
+        },
+        "day": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+        }
+    },
+    "required": [
+        "user_id",
+        "kind"
+    ]
+}

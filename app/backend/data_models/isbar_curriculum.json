@@ -1,0 +1,63 @@
+{
+    "title": "isbar_curriculum",
+    "type": "object",
+    "description": "Shared, teacher-reviewable Isbar skill path template. AI drafts rows here; a verified teacher reviews, reorders and releases them, and learners are grounded in the released rows instead of a fresh generation every time. Not user-owned, so it is shared platform curriculum rather than private learner data.",
+    "properties": {
+        "id": {
+            "type": "integer",
+            "description": "autoincrement primary key"
+        },
+        "goal_key": {
+            "type": "string",
+            "description": "normalised goal slug this path serves, e.g. math:learn-fractions"
+        },
+        "subject": {
+            "type": "string",
+            "description": "english | math | science | arabic"
+        },
+        "topic_id": {
+            "type": "string"
+        },
+        "position": {
+            "type": "integer",
+            "description": "order inside the path, 1-based"
+        },
+        "level": {
+            "type": "integer"
+        },
+        "title": {
+            "type": "string",
+            "description": "skill name shown to the learner, never a grade label"
+        },
+        "concept": {
+            "type": "string",
+            "description": "short reusable skill label shared across learners"
+        },
+        "minutes_estimate": {
+            "type": "integer"
+        },
+        "teacher_note": {
+            "type": "string",
+            "description": "verified teacher's improved explanation for this skill, used to ground AI teaching"
+        },
+        "status": {
+            "type": "string",
+            "description": "draft | live | retired"
+        },
+        "flagged": {
+            "type": "boolean",
+            "description": "true when the AI explanation of this skill needs a teacher rewrite"
+        },
+        "reviewed_by": {
+            "type": "string"
+        },
+        "reviewed_day": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+        }
+    },
+    "required": [
+        "goal_key",
+        "title"
+    ]
+}

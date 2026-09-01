@@ -1,0 +1,16 @@
+[
+    {
+        "review_intervals": "1,4,10,30",
+        "absence_light_days": 7,
+        "absence_strong_days": 21,
+        "retention_alert_pct": 70,
+        "support_alert_count": 3,
+        "confusion_alert_count": 10,
+        "languages": "en:English,so:Somali",
+        "billing_enabled": false,
+        "pricing_mode": "trial",
+        "trial_days": 7,
+        "price_cents": 0,
+        "currency": "USD"
+    }
+]

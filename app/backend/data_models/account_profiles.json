@@ -14,7 +14,7 @@
         },
         "role": {
             "type": "string",
-            "description": "student | teacher | parent | admin"
+            "description": "student | teacher | parent | self | admin. 'self' is a Zaki Isbar adult self-learner with no teacher or parent attached."
         },
         "account_status": {
             "type": "string",

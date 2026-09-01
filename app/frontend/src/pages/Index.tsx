@@ -126,6 +126,26 @@ export default function Index() {
             body="A plain-language note about your child's day, and a celebration you can send to their screen right now."
           />
         </div>
+
+        {/* Isbar is the adult product: a separate module, a separate tone, no teacher or parent. */}
+        <Card className="mt-4 rounded-3xl border-2 bg-card">
+          <CardContent className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center">
+            <div className="flex-1">
+              <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                For adults learning on their own
+              </p>
+              <h3 className="mt-1 font-display text-lg font-bold">Zaki Isbar</h3>
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                Set your own goal, get placed at the right starting point, and work through a path
+                that rechecks what you learned so it actually sticks. No teacher, no parent, no
+                invite code.
+              </p>
+            </div>
+            <Button asChild size="lg" className="shrink-0">
+              <Link to="/isbar">Open Isbar</Link>
+            </Button>
+          </CardContent>
+        </Card>
       </section>
 
       {/* Principles: deliberately varied card sizes rather than an identical grid. */}

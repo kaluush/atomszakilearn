@@ -1,0 +1,65 @@
+{
+    "title": "isbar_goals",
+    "type": "object",
+    "description": "A learning goal set by a self-learner, plus the placement outcome that decided the starting point.",
+    "properties": {
+        "id": {
+            "type": "integer",
+            "description": "autoincrement primary key"
+        },
+        "user_id": {
+            "type": "string"
+        },
+        "learner_id": {
+            "type": "integer"
+        },
+        "subject": {
+            "type": "string",
+            "description": "english | math | science | arabic"
+        },
+        "topic_id": {
+            "type": "string",
+            "description": "optional existing curriculum topic id"
+        },
+        "goal_text": {
+            "type": "string",
+            "description": "the learner's own words"
+        },
+        "status": {
+            "type": "string",
+            "description": "new | placing | active | paused | done"
+        },
+        "current_level": {
+            "type": "integer",
+            "description": "level the learner is working through"
+        },
+        "start_skill": {
+            "type": "string",
+            "description": "recommended starting point as a skill name, never a grade label"
+        },
+        "known_skills": {
+            "type": "string",
+            "description": "JSON array of skills the placement showed are already known"
+        },
+        "weak_skills": {
+            "type": "string",
+            "description": "JSON array of weak skills"
+        },
+        "gap_skills": {
+            "type": "string",
+            "description": "JSON array of prerequisite gaps"
+        },
+        "path_status": {
+            "type": "string",
+            "description": "draft | live. AI-drafted paths can be reviewed by a verified teacher before going live."
+        },
+        "created_day": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+        }
+    },
+    "required": [
+        "user_id",
+        "goal_text"
+    ]
+}

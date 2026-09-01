@@ -1,0 +1,59 @@
+{
+    "title": "isbar_settings",
+    "type": "object",
+    "description": "Single configurable Isbar config row. Review intervals, absence thresholds, alert thresholds, languages and pricing are all set here rather than hardcoded.",
+    "properties": {
+        "id": {
+            "type": "integer",
+            "description": "autoincrement primary key"
+        },
+        "review_intervals": {
+            "type": "string",
+            "description": "comma separated days after mastery, e.g. 1,4,10,30"
+        },
+        "absence_light_days": {
+            "type": "integer",
+            "description": "days away that trigger a brief retention check"
+        },
+        "absence_strong_days": {
+            "type": "integer",
+            "description": "days away that trigger a stronger retention check"
+        },
+        "retention_alert_pct": {
+            "type": "integer",
+            "description": "alert when a skill's review pass rate falls below this"
+        },
+        "support_alert_count": {
+            "type": "integer",
+            "description": "alert when this many learners are marked Needs Support"
+        },
+        "confusion_alert_count": {
+            "type": "integer",
+            "description": "learners stuck on one skill before its explanation is flagged for teacher review"
+        },
+        "languages": {
+            "type": "string",
+            "description": "configurable list as code:Label pairs, e.g. en:English,so:Somali"
+        },
+        "billing_enabled": {
+            "type": "boolean",
+            "description": "off in V1; pricing can be switched on later without a rebuild"
+        },
+        "pricing_mode": {
+            "type": "string",
+            "description": "trial | upfront"
+        },
+        "trial_days": {
+            "type": "integer"
+        },
+        "price_cents": {
+            "type": "integer"
+        },
+        "currency": {
+            "type": "string"
+        }
+    },
+    "required": [
+        "review_intervals"
+    ]
+}
