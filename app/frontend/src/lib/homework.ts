@@ -30,6 +30,7 @@ import {
   client,
   difficultyFor,
   difficultyLabel,
+  errorText,
   findTopic,
   gradeWrittenAnswer,
   logActivity,
@@ -875,9 +876,7 @@ export async function buildStudentVersions(params: {
           mix,
           difficulty,
           inheritedMix: inherited,
-          error:
-            (error as { message?: string })?.message ||
-            'Zaki could not build this version. Retry just this student.',
+          error: errorText(error) || 'Zaki could not build this version. Retry just this student.',
         });
       }
     }

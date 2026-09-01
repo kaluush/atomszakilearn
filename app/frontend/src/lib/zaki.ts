@@ -862,15 +862,55 @@ export function timeOfDay(date = new Date()): string {
   return 'evening';
 }
 
+/**
+ * Wrapped HTTP errors bury the real reason a few levels down, so a teacher used
+ * to see "Request failed with status code 500" for something as ordinary as an
+ * empty AI balance. Dig for the server's own words first.
+ */
+function deepDetail(value: unknown, depth = 0): string {
+  if (depth > 4 || !value) return '';
+  if (typeof value === 'string') return value.trim();
+  if (typeof value !== 'object') return '';
+  const node = value as Record<string, unknown>;
+  for (const key of ['detail', 'error_message', 'msg']) {
+    const found = deepDetail(node[key], depth + 1);
+    if (found) return found;
+  }
+  const nestedMessage = node.error;
+  if (nestedMessage && typeof nestedMessage === 'object') {
+    const found = deepDetail((nestedMessage as Record<string, unknown>).message, depth + 1);
+    if (found) return found;
+  }
+  for (const key of ['data', 'response', 'body', 'cause', 'error']) {
+    const found = deepDetail(node[key], depth + 1);
+    if (found) return found;
+  }
+  return '';
+}
+
+/** Turn known infrastructure failures into something a teacher can act on. */
+function friendlyReason(raw: string): string {
+  const text = raw.toLowerCase();
+  if (text.includes('balance') && (text.includes('insufficient') || text.includes('top up'))) {
+    return 'Zaki could not write the questions because the AI balance has run out. Top up in settings, then use "Rebuild all versions". Your draft and your own questions are safe.';
+  }
+  if (text.includes('not configured')) {
+    return 'The AI service is not configured yet, so Zaki cannot draft questions right now. Your own questions still work.';
+  }
+  if (text.includes('rate limit') || text.includes('too many requests')) {
+    return 'The AI service is busy right now. Wait a moment, then retry the students that need it.';
+  }
+  if (text.includes('timeout') || text.includes('timed out')) {
+    return 'That request took too long and stopped. Retry the students that need it.';
+  }
+  return raw;
+}
+
 export function errorText(error: unknown): string {
-  const err = error as {
-    data?: { detail?: string };
-    response?: { data?: { detail?: string } };
-    message?: string;
-  };
-  return (
-    err?.data?.detail || err?.response?.data?.detail || err?.message || 'Something went wrong'
-  );
+  const detail = deepDetail(error);
+  if (detail) return friendlyReason(detail);
+  const message = (error as { message?: string })?.message;
+  return message ? friendlyReason(message) : 'Something went wrong';
 }
 
 /* ------------------------------------------------------------------ AI layer */
