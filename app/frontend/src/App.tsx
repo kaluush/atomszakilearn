@@ -6,6 +6,9 @@ import Index from './pages/Index';
 import AuthCallback from './pages/AuthCallback';
 import AuthError from './pages/AuthError';
 import Teacher from './pages/Teacher';
+import TeacherHomework from './pages/TeacherHomework';
+import TeacherHomeworkResults from './pages/TeacherHomeworkResults';
+import StudentHomework from './pages/StudentHomework';
 import TeacherExam from './pages/TeacherExam';
 import TeacherStudent from './pages/TeacherStudent';
 import TeacherLesson from './pages/TeacherLesson';
@@ -24,11 +27,14 @@ const AppRoutes = () => (
   <Routes>
     <Route path="/" element={<Index />} />
     <Route path="/teacher" element={<Teacher />} />
+    <Route path="/teacher/homework" element={<TeacherHomework />} />
+    <Route path="/teacher/homework/:id" element={<TeacherHomeworkResults />} />
     <Route path="/teacher/exam" element={<TeacherExam />} />
     <Route path="/teacher/lesson" element={<TeacherLesson />} />
     <Route path="/teacher/rewards" element={<TeacherRewards />} />
     <Route path="/teacher/student/:id" element={<TeacherStudent />} />
     <Route path="/student" element={<Student />} />
+    <Route path="/student/homework" element={<StudentHomework />} />
     <Route path="/parent" element={<Parent />} />
     <Route path="/admin" element={<Admin />} />
     <Route path="/admin/accounts" element={<AdminAccounts />} />

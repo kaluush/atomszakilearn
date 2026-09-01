@@ -1,0 +1,94 @@
+{
+    "title": "homework_assignments",
+    "type": "object",
+    "properties": {
+        "id": {
+            "type": "integer"
+        },
+        "class_id": {
+            "type": "integer"
+        },
+        "title": {
+            "type": "string"
+        },
+        "subject": {
+            "type": "string"
+        },
+        "topic": {
+            "type": "string",
+            "description": "optional lesson/topic id this homework is anchored to"
+        },
+        "instructions": {
+            "type": "string"
+        },
+        "mode": {
+            "type": "string",
+            "description": "teacher | ai | hybrid"
+        },
+        "status": {
+            "type": "string",
+            "description": "draft | assigned"
+        },
+        "common_questions": {
+            "type": "string",
+            "description": "JSON array of teacher-controlled questions shared by every student"
+        },
+        "question_count": {
+            "type": "integer",
+            "description": "target number of questions per student"
+        },
+        "target_minutes": {
+            "type": "integer",
+            "description": "optional target completion time in minutes"
+        },
+        "personalized_count": {
+            "type": "integer",
+            "description": "how many AI-personalized questions to add per student in ai/hybrid mode"
+        },
+        "hw_today_pct": {
+            "type": "integer",
+            "description": "target Homework Mix percent from today's lesson"
+        },
+        "hw_improving_pct": {
+            "type": "integer",
+            "description": "target Homework Mix percent from Still Improving"
+        },
+        "hw_past_pct": {
+            "type": "integer",
+            "description": "target Homework Mix percent from past lessons"
+        },
+        "hw_mastery_pct": {
+            "type": "integer",
+            "description": "target Homework Mix percent from mastered material"
+        },
+        "hw_difficulty": {
+            "type": "integer",
+            "description": "difficulty 1..5 relative to each student for personalized work"
+        },
+        "student_ids": {
+            "type": "string",
+            "description": "JSON array of student ids this homework was assigned to"
+        },
+        "assigned_date": {
+            "type": "string"
+        },
+        "due_date": {
+            "type": "string"
+        },
+        "attempts_allowed": {
+            "type": "integer"
+        },
+        "delivery": {
+            "type": "string",
+            "description": "app | print | both"
+        },
+        "ai_grading_approval": {
+            "type": "boolean",
+            "description": "true when AI-evaluated answers wait for teacher approval before counting"
+        }
+    },
+    "required": [
+        "title",
+        "subject"
+    ]
+}

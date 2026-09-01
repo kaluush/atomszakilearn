@@ -1,0 +1,63 @@
+{
+    "title": "homework_versions",
+    "type": "object",
+    "properties": {
+        "id": {
+            "type": "integer"
+        },
+        "homework_id": {
+            "type": "integer"
+        },
+        "student_id": {
+            "type": "integer"
+        },
+        "questions": {
+            "type": "string",
+            "description": "JSON snapshot of the exact questions this student received, frozen at assignment"
+        },
+        "status": {
+            "type": "string",
+            "description": "draft | assigned | in_progress | submitted | needs_review | graded"
+        },
+        "answers": {
+            "type": "string",
+            "description": "JSON array of per-question answer records including scores and feedback"
+        },
+        "score": {
+            "type": "integer"
+        },
+        "total": {
+            "type": "integer"
+        },
+        "attempt_no": {
+            "type": "integer"
+        },
+        "session_count": {
+            "type": "integer"
+        },
+        "active_minutes": {
+            "type": "integer"
+        },
+        "revision_count": {
+            "type": "integer"
+        },
+        "teacher_feedback": {
+            "type": "string"
+        },
+        "entered_on_paper": {
+            "type": "boolean",
+            "description": "true when the teacher recorded results from a printed sheet"
+        },
+        "submitted_at": {
+            "type": "string"
+        },
+        "gen_error": {
+            "type": "string",
+            "description": "set when AI generation failed for this student only"
+        }
+    },
+    "required": [
+        "homework_id",
+        "student_id"
+    ]
+}

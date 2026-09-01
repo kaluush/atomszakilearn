@@ -84,6 +84,7 @@ import {
 
 export const TEACHER_TABS = [
   { to: '/teacher', label: 'Students' },
+  { to: '/teacher/homework', label: 'Homework' },
   { to: '/teacher/exam', label: 'Build an exam' },
   { to: '/teacher/lesson', label: "Today's lesson" },
   { to: '/teacher/rewards', label: 'Rewards' },

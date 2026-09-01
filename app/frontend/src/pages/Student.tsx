@@ -81,6 +81,7 @@ import { ExamRunner, RunnerSummary, ScoreSummary } from '@/components/exam-runne
 
 export const STUDENT_TABS = [
   { to: '/student', label: 'My journey' },
+  { to: '/student/homework', label: 'My homework' },
   { to: '/teacher', label: 'Teacher view' },
   { to: '/parent', label: 'Parent view' },
 ];
