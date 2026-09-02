@@ -14,7 +14,7 @@
  *      absence thresholds, alert thresholds, languages and pricing all come
  *      from the single isbar_settings row.
  */
-import { SUBJECTS, SubjectKey, TEXT_MODEL, client, dayLabel } from '@/lib/zaki';
+import { SUBJECTS, SubjectKey, client, dayLabel, generateText } from '@/lib/zaki';
 
 /* ------------------------------------------------------------------- config */
 
@@ -303,16 +303,13 @@ function extractJson(text: string): string {
   return body;
 }
 
+/**
+ * Every Isbar model call goes through the shared seam, so the provider choice
+ * (platform balance, the school's own Anthropic key, or platform-then-own)
+ * stays a server decision and no key ever reaches the browser.
+ */
 async function ask(system: string, user: string): Promise<string> {
-  const response = await client.ai.gentxt({
-    messages: [
-      { role: 'system', content: system },
-      { role: 'user', content: user },
-    ],
-    model: TEXT_MODEL,
-    stream: false,
-  });
-  return String(response?.data?.content ?? '').trim();
+  return generateText(system, user);
 }
 
 /** One repair round so a stray code fence never breaks a learning session. */

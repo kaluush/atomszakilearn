@@ -900,6 +900,45 @@ function friendlyReason(raw: string, audience: ErrorAudience): string {
   const text = raw.toLowerCase();
   const pick = (teacher: string, learner: string, admin: string) =>
     audience === 'learner' ? learner : audience === 'admin' ? admin : teacher;
+
+  // The school's own key is checked before the platform balance, because an
+  // Anthropic credit failure also says "balance" and must not be reported as
+  // the platform wallet running out.
+  if (text.includes('both ai providers failed')) {
+    return pick(
+      'Neither the platform AI nor the school\'s own Anthropic key could write the questions. Check both in settings, then use "Rebuild all versions". Your draft and your own questions are safe.',
+      'No new questions can be written right now because both AI providers are unavailable. Once one is working again you can carry on. Your goal and your progress are saved.',
+      `Both providers failed platform-wide. ${raw} Saved data is unaffected.`,
+    );
+  }
+  if (text.includes('anthropic')) {
+    if (text.includes('rejected') || text.includes('invalid')) {
+      return pick(
+        'The school\'s own Anthropic key was rejected, so Zaki could not draft questions. Ask an administrator to check the key. Your own questions still work.',
+        'The AI key set up for this platform was rejected, so no new questions can be written right now. Your goal and your progress are saved.',
+        'The saved Anthropic key was rejected. Replace it in settings, or switch the provider mode back to the platform AI.',
+      );
+    }
+    if (text.includes('credit balance') || text.includes('run out')) {
+      return pick(
+        'The school\'s own Anthropic key has run out of credit, so Zaki could not draft questions. Ask an administrator to top it up, then use "Rebuild all versions". Your draft is safe.',
+        'The AI key set up for this platform has run out of credit, so no new questions can be written right now. Your goal and your progress are saved.',
+        'The saved Anthropic key has run out of credit. Top the key up at Anthropic, or switch the provider mode back to the platform AI.',
+      );
+    }
+    if (text.includes('does not recognise the model') || text.includes('not_found')) {
+      return pick(
+        'The school\'s own AI key cannot use the model it was pointed at, so Zaki could not draft questions. Ask an administrator to check the model setting.',
+        'The AI set up for this platform is misconfigured, so no new questions can be written right now. Your goal and your progress are saved.',
+        'Anthropic rejected the configured model. Set ANTHROPIC_MODEL to a model the saved key is allowed to call.',
+      );
+    }
+    return pick(
+      'The school\'s own AI key returned an error, so Zaki could not draft questions. Wait a moment and retry, or ask an administrator to check the key.',
+      'The AI could not answer just now. Try again in a moment. Your goal and your progress are saved.',
+      `The saved Anthropic key returned an error. ${raw}`,
+    );
+  }
   if (text.includes('balance') && (text.includes('insufficient') || text.includes('top up'))) {
     return pick(
       'Zaki could not write the questions because the AI balance has run out. Top up in settings, then use "Rebuild all versions". Your draft and your own questions are safe.',
@@ -957,16 +996,57 @@ function extractJsonBlock(text: string): string {
   return body;
 }
 
-async function rawText(system: string, user: string): Promise<string> {
-  const response = await client.ai.gentxt({
-    messages: [
-      { role: 'system', content: system },
-      { role: 'user', content: user },
-    ],
-    model: TEXT_MODEL,
-    stream: false,
+/** Which provider answered the last request, for the executive panel only. */
+export interface ProviderStatus {
+  mode: 'platform' | 'own' | 'fallback';
+  active: 'platform' | 'own' | 'platform_then_own';
+  platform_configured: boolean;
+  own_key_configured: boolean;
+  own_provider: string | null;
+  own_model: string | null;
+}
+
+/** Read the current AI routing. Never returns a key, only the routing shape. */
+export async function providerStatus(): Promise<ProviderStatus> {
+  const response = await client.apiCall.invoke({
+    url: '/api/v1/ai/provider',
+    method: 'GET',
+    data: {},
+  });
+  return response.data as ProviderStatus;
+}
+
+/**
+ * The one text-generation seam for the whole app.
+ *
+ * The browser never holds an AI key and never picks a provider. It posts the
+ * messages to our own endpoint, and the backend decides whether the platform
+ * balance or the school's own Anthropic key answers.
+ */
+export async function generateText(
+  system: string,
+  user: string,
+  options: { temperature?: number; maxTokens?: number } = {},
+): Promise<string> {
+  const response = await client.apiCall.invoke({
+    url: '/api/v1/ai/gentxt',
+    method: 'POST',
+    data: {
+      messages: [
+        { role: 'system', content: system },
+        { role: 'user', content: user },
+      ],
+      model: TEXT_MODEL,
+      ...(options.temperature !== undefined ? { temperature: options.temperature } : {}),
+      ...(options.maxTokens !== undefined ? { max_tokens: options.maxTokens } : {}),
+    },
+    options: { timeout: 600_000 },
   });
   return String(response?.data?.content ?? '').trim();
+}
+
+async function rawText(system: string, user: string): Promise<string> {
+  return generateText(system, user);
 }
 
 /**
@@ -1501,20 +1581,10 @@ export async function socraticStep(
     .filter(Boolean)
     .join('\n');
 
-  let full = '';
-  await client.ai.gentxt({
-    messages: [
-      { role: 'system', content: system },
-      { role: 'user', content: user },
-    ],
-    model: TEXT_MODEL,
-    stream: true,
-    onChunk: (chunk: { content?: string }) => {
-      const piece = String(chunk?.content ?? '');
-      full += piece;
-      onChunk(full);
-    },
-  });
+  // Routed through our own endpoint so the provider stays a server decision.
+  // That endpoint answers in one piece, so the caller receives one update.
+  const full = await generateText(system, user);
+  onChunk(full);
   return full.trim();
 }
 

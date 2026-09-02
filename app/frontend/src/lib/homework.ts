@@ -25,9 +25,9 @@ import {
   SUBJECTS,
   StudentRow,
   SubjectKey,
-  TEXT_MODEL,
   answerMatchesExpected,
   client,
+  generateText,
   difficultyFor,
   difficultyLabel,
   errorText,
@@ -441,20 +441,12 @@ function extractJsonBlock(text: string): string {
 }
 
 /**
- * One narrow seam to the model. Provider and model name live here only, so a
- * different provider later is a change in this function rather than across the
- * homework feature.
+ * One narrow seam to the model. The provider is chosen on the server, so
+ * switching between the platform balance and the school's own Anthropic key
+ * changes nothing in the homework feature.
  */
 async function askModel(system: string, user: string): Promise<string> {
-  const response = await client.ai.gentxt({
-    messages: [
-      { role: 'system', content: system },
-      { role: 'user', content: user },
-    ],
-    model: TEXT_MODEL,
-    stream: false,
-  });
-  return String(response?.data?.content ?? '').trim();
+  return generateText(system, user);
 }
 
 async function askJson<T>(

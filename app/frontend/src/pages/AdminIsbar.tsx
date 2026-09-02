@@ -17,7 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
-import { errorText as baseErrorText } from '@/lib/zaki';
+import { ProviderStatus, errorText as baseErrorText, providerStatus } from '@/lib/zaki';
 import { AppShell, EmptyState, LoadingRows, SectionTitle } from '@/components/zaki-ui';
 import {
   ADMIN_TABS,
@@ -246,6 +246,63 @@ function CurriculumReview({
 }
 
 /** Thresholds are configuration, not code. This is where they are set. */
+/**
+ * Read-only view of AI routing.
+ *
+ * The key itself is never sent to the browser, so this card can only report the
+ * shape of the routing: which providers are available and which one answers.
+ * Changing the routing is a server-side settings change, not a UI toggle.
+ */
+function AiProviderCard() {
+  const [status, setStatus] = useState<ProviderStatus | null>(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    providerStatus()
+      .then(setStatus)
+      .catch((err) => setError(errorText(err)));
+  }, []);
+
+  const routing = () => {
+    if (!status) return '';
+    if (status.active === 'own') return "Only the school's own key is used.";
+    if (status.active === 'platform_then_own')
+      return "The platform AI answers first; the school's own key takes over when the platform fails, for example when its balance runs out.";
+    return 'Only the platform AI is used.';
+  };
+
+  return (
+    <PanelCard
+      title="AI provider"
+      hint="Where teaching, questions and grading are generated. The key lives on the server only."
+    >
+      {error ? (
+        <p className="text-sm text-muted-foreground">{error}</p>
+      ) : !status ? (
+        <LoadingRows rows={2} />
+      ) : (
+        <div className="space-y-3">
+          <div className="flex flex-wrap gap-2">
+            <Badge variant={status.platform_configured ? 'default' : 'outline'}>
+              Platform AI {status.platform_configured ? 'configured' : 'not configured'}
+            </Badge>
+            <Badge variant={status.own_key_configured ? 'default' : 'outline'}>
+              Own key {status.own_key_configured ? 'saved' : 'not saved'}
+            </Badge>
+            {status.own_key_configured && status.own_model && (
+              <Badge variant="outline">{status.own_model}</Badge>
+            )}
+          </div>
+          <p className="text-sm text-muted-foreground">{routing()}</p>
+          <InternalNote
+            text={`Routing mode is "${status.mode}". To change it, set AI_PROVIDER_MODE on the server to platform, own or fallback. The key itself is never returned to this page.`}
+          />
+        </div>
+      )}
+    </PanelCard>
+  );
+}
+
 function IsbarConfigPanel({ data, onChanged }: { data: IsbarAdminData; onChanged: () => void }) {
   const config = data.config;
   const [intervals, setIntervals] = useState(config.reviewIntervals.join(','));
@@ -301,6 +358,8 @@ function IsbarConfigPanel({ data, onChanged }: { data: IsbarAdminData; onChanged
 
   return (
     <div className="space-y-4">
+      <AiProviderCard />
+
       <PanelCard
         title="Spaced review and return checks"
         hint="These numbers drive every scheduled recheck and every smart-return prompt."
