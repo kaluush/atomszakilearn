@@ -1074,6 +1074,125 @@ export async function rememberPrompt(skill: IsbarSkillRow, prompt: string): Prom
   return seen;
 }
 
+/* ------------------------------------------------ self-serve registration */
+
+/**
+ * Only the fields Isbar signup needs. The full directory type lives in
+ * lib/admin.ts; duplicating four fields here keeps the analytics module out of
+ * the learner bundle.
+ */
+export interface IsbarAccountRow {
+  id: number;
+  display_name: string;
+  email?: string;
+  role?: string;
+  account_status?: string;
+  interface_language?: string;
+  acquisition_channel?: string;
+  signup_day?: string;
+}
+
+/** Asked once at signup so acquisition reporting has a real answer, not a guess. */
+export const ISBAR_CHANNELS: { value: string; label: string }[] = [
+  { value: 'organic', label: 'I found it myself' },
+  { value: 'referral', label: 'Someone told me about it' },
+  { value: 'ad_campaign', label: 'I saw an ad' },
+  { value: 'school_partner', label: 'Through a school' },
+  { value: 'other', label: 'Somewhere else' },
+];
+
+async function profileByEmail(email: string): Promise<IsbarAccountRow | null> {
+  const res = await client.entities.account_profiles.query({ query: { email }, limit: 1 });
+  return (res?.data?.items?.[0] ?? null) as IsbarAccountRow | null;
+}
+
+/**
+ * Finds the directory row for the signed-in person. Stored addresses are not
+ * guaranteed to be lower-cased, so the exact address is tried first and the
+ * normalised one second rather than assuming either.
+ */
+export async function findAccountProfile(email?: string | null): Promise<IsbarAccountRow | null> {
+  const raw = (email ?? '').trim();
+  if (!raw) return null;
+  const exact = await profileByEmail(raw);
+  if (exact) return exact;
+  const lower = raw.toLowerCase();
+  return lower === raw ? null : profileByEmail(lower);
+}
+
+export interface SelfSignupResult {
+  profile: IsbarAccountRow;
+  /** False when an account already existed, so the UI can say so plainly. */
+  created: boolean;
+  /** True when an existing non-self role was left untouched. */
+  roleKept: boolean;
+}
+
+/**
+ * Registers an adult as a self-learner.
+ *
+ * Two rules are load-bearing. An existing role is never rewritten, so a child
+ * account can never promote itself to `self` by walking through this page. And
+ * a second visit updates the existing row instead of creating a duplicate.
+ */
+export async function registerSelfLearner(params: {
+  user: { id?: string; name?: string; email?: string };
+  displayName: string;
+  language: string;
+  channel: string;
+}): Promise<SelfSignupResult> {
+  const displayName = params.displayName.trim();
+  const existing = await findAccountProfile(params.user.email);
+
+  let profile = existing;
+  let created = false;
+  let roleKept = false;
+
+  if (existing) {
+    if ((existing.role ?? '') === 'self') {
+      await client.entities.account_profiles.update({
+        id: String(existing.id),
+        data: {
+          display_name: displayName,
+          interface_language: params.language,
+          last_active_day: today(),
+        },
+      });
+      profile = { ...existing, display_name: displayName, interface_language: params.language };
+    } else {
+      // A teacher, parent, student or admin keeps the account they already
+      // have; Isbar simply opens alongside it.
+      roleKept = true;
+    }
+  } else {
+    const res = await client.entities.account_profiles.create({
+      data: {
+        display_name: displayName,
+        email: (params.user.email ?? '').trim(),
+        role: 'self',
+        account_status: 'active',
+        interface_language: params.language,
+        acquisition_channel: params.channel,
+        signup_day: today(),
+        last_active_day: today(),
+      },
+    });
+    profile = res?.data as IsbarAccountRow;
+    created = true;
+  }
+
+  const learner = await ensureLearner(params.user);
+  await updateLearner(learner.id, { display_name: displayName, language: params.language });
+  await logIsbarEvent({
+    learner_id: learner.id,
+    kind: 'account',
+    outcome: 'ok',
+    detail: created ? 'Self-learner account created' : 'Isbar account confirmed',
+  });
+
+  return { profile: profile as IsbarAccountRow, created, roleKept };
+}
+
 /* ------------------------------------------------------- return after absence */
 
 export type AbsenceLevel = 'none' | 'light' | 'strong';

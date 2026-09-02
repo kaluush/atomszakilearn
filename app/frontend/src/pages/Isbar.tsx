@@ -46,6 +46,7 @@ import {
   draftPlacementLadder,
   dueReviews,
   ensureLearner,
+  findAccountProfile,
   goalKeyOf,
   isMastered,
   languageOf,
@@ -108,6 +109,13 @@ export default function Isbar() {
   const sessionPref = learner?.session_pref ?? 15;
 
   const load = useCallback(async () => {
+    // Isbar accounts are self-serve, so someone arriving without one is sent to
+    // sign themselves up rather than quietly getting a half-built account.
+    const profile = await findAccountProfile(user?.email);
+    if (!profile) {
+      navigate('/isbar/signup', { replace: true });
+      return;
+    }
     const [cfg, learnerRow, goals] = await Promise.all([
       loadIsbarConfig(),
       ensureLearner({ id: user?.id, name: user?.name, email: user?.email }),
@@ -124,7 +132,7 @@ export default function Isbar() {
     const rows = await loadSkills(active.id);
     setSkills(rows);
     setStage(rows.length ? 'home' : 'goal');
-  }, [user?.email, user?.id, user?.name]);
+  }, [navigate, user?.email, user?.id, user?.name]);
 
   useEffect(() => {
     if (state !== 'authenticated') return;

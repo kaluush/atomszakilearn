@@ -141,9 +141,19 @@ export default function Index() {
                 invite code.
               </p>
             </div>
-            <Button asChild size="lg" className="shrink-0">
-              <Link to="/isbar">Open Isbar</Link>
-            </Button>
+            <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+              <Button asChild size="lg">
+                <Link to="/isbar/signup">Sign yourself up</Link>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="!bg-transparent !hover:bg-transparent"
+              >
+                <Link to="/isbar">Open Isbar</Link>
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </section>

@@ -20,6 +20,7 @@ import AdminAccounts from './pages/AdminAccounts';
 import AdminCurriculum from './pages/AdminCurriculum';
 import AdminIsbar from './pages/AdminIsbar';
 import Isbar from './pages/Isbar';
+import IsbarSignup from './pages/IsbarSignup';
 import IsbarSession from './pages/IsbarSession';
 import IsbarProgress from './pages/IsbarProgress';
 // MODULE_IMPORTS_START
@@ -45,6 +46,7 @@ const AppRoutes = () => (
     <Route path="/admin/curriculum" element={<AdminCurriculum />} />
     <Route path="/admin/isbar" element={<AdminIsbar />} />
     <Route path="/isbar" element={<Isbar />} />
+    <Route path="/isbar/signup" element={<IsbarSignup />} />
     <Route path="/isbar/session" element={<IsbarSession />} />
     <Route path="/isbar/progress" element={<IsbarProgress />} />
     <Route path="/auth/callback" element={<AuthCallback />} />

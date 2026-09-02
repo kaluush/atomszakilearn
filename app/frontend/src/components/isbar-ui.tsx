@@ -99,11 +99,21 @@ export function IsbarSignIn() {
             code.
           </p>
         </div>
-        <Button size="lg" className="w-full" onClick={() => client.auth.toLogin()}>
-          Continue
-        </Button>
+        <div className="space-y-2">
+          <Button asChild size="lg" className="w-full">
+            <Link to="/isbar/signup">Create your account</Link>
+          </Button>
+          <Button
+            variant="outline"
+            size="lg"
+            className="w-full !bg-transparent !hover:bg-transparent"
+            onClick={() => client.auth.toLogin()}
+          >
+            I already have an account
+          </Button>
+        </div>
         <p className="text-xs text-muted-foreground">
-          Signing in creates a self-learner account. Children&apos;s accounts are still created only
+          Signing up creates a self-learner account. Children&apos;s accounts are still created only
           by a teacher or parent.
         </p>
       </CardContent>
