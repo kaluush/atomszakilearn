@@ -1,10 +1,12 @@
 {
   "services": {
     "frontend": {
-      "root": "app/frontend"
+      "root": "app/frontend",
+      "framework": "vite"
     },
     "backend": {
       "root": "app/backend",
+      "framework": "fastapi",
       "entrypoint": "main:app"
     }
   },
