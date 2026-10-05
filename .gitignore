@@ -1,4 +1,5 @@
-.atoms/
+.atoms/*
+!.atoms/*.md
 node_modules/
 .next/
 dist/
@@ -56,3 +57,14 @@ test-results/
 pnpm-lock.yaml
 *.pyc
 __pycache__
+
+# Baseline additions
+*.zip
+.env.*
+!.env.example
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.sqlite
+*.db
