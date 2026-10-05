@@ -1,0 +1,96 @@
+I need a complete export of the current ZakiLearn project so another AI can review and continue the work.
+
+Do NOT redesign, refactor, regenerate, improve, or change any code.
+
+Please give me the COMPLETE CURRENT SOURCE OF TRUTH for ZakiLearn as it exists right now.
+
+I need all files required to understand, run, review, and continue the project, including:
+
+1. Full frontend source
+   - src/pages/
+   - src/components/
+   - src/lib/
+   - src/hooks/
+   - routing/App files
+   - auth-related frontend code
+   - shared types and utilities
+   - configuration files
+
+2. Full Isbar implementation
+   - Isbar.tsx
+   - IsbarSession.tsx
+   - IsbarProgress.tsx
+   - Isbar signup
+   - admin/executive Isbar pages
+   - src/lib/isbar.ts
+   - all Isbar UI components
+   - all Isbar types/helpers
+   - curriculum, placement, mastery, spaced-review, return-check, escalation, events, and session logic
+
+3. Full ZakiLearn core implementation
+   - student
+   - teacher
+   - parent
+   - admin
+   - lessons
+   - exams
+   - mastery
+   - homework
+   - Homework Mix
+   - Timeline/activity logs
+   - account/role handling
+
+4. Backend source required by the frontend
+   - API routers/endpoints
+   - data models
+   - database models
+   - services
+   - migrations
+   - AI provider/router
+   - authentication integration
+   - entity definitions
+   - Isbar database implementation
+   - homework database implementation
+
+5. AI-related code
+   - generateText seam
+   - prompt-building code
+   - structured-output parsing/repair
+   - provider routing
+   - platform / own / fallback logic
+   - AI error handling
+
+6. Project documentation and source-of-truth files
+   - ARCHITECTURE.md
+   - PROGRESS.md
+   - ATOMS.md
+   - README
+   - requirements/specification files
+   - decision files
+   - schemas
+   - migration notes
+   - environment-variable documentation
+   - any other files that explain the current implementation
+
+7. Project configuration
+   - package.json
+   - Vite config
+   - TypeScript config
+   - Tailwind config
+   - environment-variable example/template
+   - dependency files
+   - backend dependency/config files
+
+IMPORTANT:
+- Do not expose secret API keys, passwords, tokens, or private credentials.
+- Include the environment VARIABLE NAMES, but redact their secret values.
+- Do not omit files because they appear unimportant.
+- Do not create replacement files.
+- Do not modify the project.
+- Do not spend credits regenerating code that already exists.
+
+If possible, package the current project into ONE downloadable ZIP/archive containing the actual existing source files.
+
+Before doing anything expensive, first determine whether you can simply export/package the existing files directly. Use the cheapest method available.
+
+The goal is preservation and review of the CURRENT ZakiLearn project, not new development.
