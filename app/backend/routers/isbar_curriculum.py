@@ -9,12 +9,13 @@ from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.database import get_db
+from dependencies.auth import get_current_user
 from services.isbar_curriculum import Isbar_curriculumService
 
 # Set up logging
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/api/v1/entities/isbar_curriculum", tags=["isbar_curriculum"])
+router = APIRouter(prefix="/api/v1/entities/isbar_curriculum", tags=["isbar_curriculum"], dependencies=[Depends(get_current_user)])
 
 
 # ---------- Pydantic Schemas ----------

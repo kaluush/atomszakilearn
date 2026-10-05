@@ -9,6 +9,9 @@ from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.database import get_db
+from dependencies.auth import get_current_user
+from dependencies.permissions import PROTECTED_FIELDS, is_admin, require_admin
+from schemas.auth import UserResponse
 from services.account_profiles import Account_profilesService
 
 # Set up logging
@@ -112,6 +115,7 @@ async def query_account_profiless(
     skip: int = Query(0, ge=0, description="Number of records to skip"),
     limit: int = Query(20, ge=1, le=2000, description="Max number of records to return"),
     fields: str = Query(None, description="Comma-separated list of fields to return"),
+    current_user: UserResponse = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Query account_profiless with filtering, sorting, and pagination"""
@@ -127,6 +131,9 @@ async def query_account_profiless(
             except json.JSONDecodeError:
                 raise HTTPException(status_code=400, detail="Invalid query JSON format")
         
+        if not await is_admin(current_user, db):
+            query_dict = dict(query_dict or {})
+            query_dict["email"] = current_user.email or "__none__"
         result = await service.get_list(
             skip=skip, 
             limit=limit,
@@ -152,6 +159,7 @@ async def query_account_profiless_all(
     skip: int = Query(0, ge=0, description="Number of records to skip"),
     limit: int = Query(20, ge=1, le=2000, description="Max number of records to return"),
     fields: str = Query(None, description="Comma-separated list of fields to return"),
+    current_user: UserResponse = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     # Query account_profiless with filtering, sorting, and pagination without user limitation
@@ -167,6 +175,9 @@ async def query_account_profiless_all(
             except json.JSONDecodeError:
                 raise HTTPException(status_code=400, detail="Invalid query JSON format")
 
+        if not await is_admin(current_user, db):
+            query_dict = dict(query_dict or {})
+            query_dict["email"] = current_user.email or "__none__"
         result = await service.get_list(
             skip=skip,
             limit=limit,
@@ -189,6 +200,7 @@ async def query_account_profiless_all(
 async def get_account_profiles(
     id: int,
     fields: str = Query(None, description="Comma-separated list of fields to return"),
+    current_user: UserResponse = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Get a single account_profiles by ID"""
@@ -200,7 +212,8 @@ async def get_account_profiles(
         if not result:
             logger.warning(f"Account_profiles with id {id} not found")
             raise HTTPException(status_code=404, detail="Account_profiles not found")
-        
+        if not await is_admin(current_user, db) and (result.email or "").lower() != (current_user.email or "").lower():
+            raise HTTPException(status_code=404, detail="Account_profiles not found")
         return result
     except HTTPException:
         raise
@@ -212,6 +225,7 @@ async def get_account_profiles(
 @router.post("", response_model=Account_profilesResponse, status_code=201)
 async def create_account_profiles(
     data: Account_profilesData,
+    current_user: UserResponse = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new account_profiles"""
@@ -219,12 +233,24 @@ async def create_account_profiles(
     
     service = Account_profilesService(db)
     try:
-        result = await service.create(data.model_dump())
+        payload = data.model_dump()
+        if not await is_admin(current_user, db):
+            if (payload.get("email") or "").lower() != (current_user.email or "").lower() or not current_user.email:
+                raise HTTPException(status_code=403, detail="You can only create your own profile")
+            if payload.get("role") != "self":
+                raise HTTPException(status_code=403, detail="Only adult self-learner accounts can self-register")
+            existing = await service.get_list(skip=0, limit=1, query_dict={"email": current_user.email})
+            if existing["total"]:
+                raise HTTPException(status_code=409, detail="A profile already exists for this account")
+            payload.update(teacher_verified=False, account_status="active", linked_student_id=None, status_reason=None)
+        result = await service.create(payload)
         if not result:
             raise HTTPException(status_code=400, detail="Failed to create account_profiles")
         
         logger.info(f"Account_profiles created successfully with id: {result.id}")
         return result
+    except HTTPException:
+        raise
     except ValueError as e:
         logger.error(f"Validation error creating account_profiles: {str(e)}")
         raise HTTPException(status_code=400, detail=str(e))
@@ -236,6 +262,7 @@ async def create_account_profiles(
 @router.post("/batch", response_model=List[Account_profilesResponse], status_code=201)
 async def create_account_profiless_batch(
     request: Account_profilesBatchCreateRequest,
+    current_user: UserResponse = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
     """Create multiple account_profiless in a single request"""
@@ -261,6 +288,7 @@ async def create_account_profiless_batch(
 @router.put("/batch", response_model=List[Account_profilesResponse])
 async def update_account_profiless_batch(
     request: Account_profilesBatchUpdateRequest,
+    current_user: UserResponse = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
     """Update multiple account_profiless in a single request"""
@@ -289,6 +317,7 @@ async def update_account_profiless_batch(
 async def update_account_profiles(
     id: int,
     data: Account_profilesUpdateData,
+    current_user: UserResponse = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Update an existing account_profiles"""
@@ -298,6 +327,13 @@ async def update_account_profiles(
     try:
         # Only include non-None values for partial updates
         update_dict = {k: v for k, v in data.model_dump().items() if v is not None}
+        if not await is_admin(current_user, db):
+            target = await service.get_by_id(id)
+            if not target or (target.email or "").lower() != (current_user.email or "").lower():
+                raise HTTPException(status_code=404, detail="Account_profiles not found")
+            for field in PROTECTED_FIELDS + ("email",):
+                if field in update_dict and update_dict[field] != getattr(target, field):
+                    raise HTTPException(status_code=403, detail=f"You cannot change {field}")
         result = await service.update(id, update_dict)
         if not result:
             logger.warning(f"Account_profiles with id {id} not found for update")
@@ -318,6 +354,7 @@ async def update_account_profiles(
 @router.delete("/batch")
 async def delete_account_profiless_batch(
     request: Account_profilesBatchDeleteRequest,
+    current_user: UserResponse = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
     """Delete multiple account_profiless by their IDs"""
@@ -343,6 +380,7 @@ async def delete_account_profiless_batch(
 @router.delete("/{id}")
 async def delete_account_profiles(
     id: int,
+    current_user: UserResponse = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
     """Delete a single account_profiles by ID"""

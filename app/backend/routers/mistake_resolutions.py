@@ -9,12 +9,13 @@ from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.database import get_db
+from dependencies.auth import get_current_user
 from services.mistake_resolutions import Mistake_resolutionsService
 
 # Set up logging
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/api/v1/entities/mistake_resolutions", tags=["mistake_resolutions"])
+router = APIRouter(prefix="/api/v1/entities/mistake_resolutions", tags=["mistake_resolutions"], dependencies=[Depends(get_current_user)])
 
 
 # ---------- Pydantic Schemas ----------

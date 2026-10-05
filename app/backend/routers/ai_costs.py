@@ -9,12 +9,13 @@ from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.database import get_db
+from dependencies.permissions import require_admin
 from services.ai_costs import Ai_costsService
 
 # Set up logging
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/api/v1/entities/ai_costs", tags=["ai_costs"])
+router = APIRouter(prefix="/api/v1/entities/ai_costs", tags=["ai_costs"], dependencies=[Depends(require_admin)])
 
 
 # ---------- Pydantic Schemas ----------
