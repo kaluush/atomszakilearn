@@ -46,7 +46,9 @@ export async function signOutUser() {
 }
 
 export function goToSignIn(mode: 'signin' | 'signup' = 'signin') {
-  window.location.href = `/auth/sign-in?mode=${mode}`;
+  const nextUrl = `/auth/sign-in?mode=${mode}`;
+  window.history.pushState({}, '', nextUrl);
+  window.dispatchEvent(new PopStateEvent('popstate'));
 }
 
 export async function getFirebaseIdToken(): Promise<string | null> {
