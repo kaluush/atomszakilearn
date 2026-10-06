@@ -139,15 +139,19 @@ class DatabaseManager:
             }
 
             # Check if we're in a Lambda environment using the template's existing flag.
-            is_lambda = os.environ.get("IS_LAMBDA", "").lower() in ("true", "1", "yes")
+            is_serverless = (
+                os.environ.get("IS_LAMBDA", "").lower() in ("true", "1", "yes")
+                or bool(os.environ.get("VERCEL"))
+                or bool(os.environ.get("AWS_LAMBDA_FUNCTION_NAME"))
+            )
 
-            if is_lambda:
+            if is_serverless:
                 if os.environ.get("DB_DISABLE_POOL", "").lower() in ("true", "1", "yes"):
                     # Escape hatch: revert to a fresh connection per request. Use this if
                     # asyncpg raises "cannot switch to state" / event-loop binding errors
                     # under pooling; no code change or redeploy is needed, only the env var.
                     engine_kwargs["poolclass"] = NullPool
-                    logger.info("Using NullPool for Lambda environment (DB_DISABLE_POOL set)")
+                    logger.info("Using NullPool for serverless environment (DB_DISABLE_POOL set)")
                 else:
                     # A warm Lambda container serves one request at a time and is reused
                     # across invocations. Keeping a tiny pool lets connections survive
@@ -161,7 +165,7 @@ class DatabaseManager:
                     engine_kwargs["pool_size"] = int(os.environ.get("DB_POOL_SIZE", "1"))
                     engine_kwargs["max_overflow"] = int(os.environ.get("DB_MAX_OVERFLOW", "2"))
                     engine_kwargs["pool_recycle"] = int(os.environ.get("DB_POOL_RECYCLE", "280"))
-                    logger.info("Using pooled connections for Lambda environment (reuse across warm invocations)")
+                    logger.info("Using pooled connections for serverless environment (reuse across warm invocations)")
             else:
                 # Non-Lambda: Use QueuePool with connection pooling
                 engine_kwargs["pool_pre_ping"] = True  # Verify connections before using them
