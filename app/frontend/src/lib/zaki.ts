@@ -8,9 +8,9 @@
  * measured against their own history. No cross-student or population-level
  * comparison, no predictive flags.
  */
-import { createClient } from '@metagptx/web-sdk';
+import { client } from '@/lib/native-client';
 
-export const client = createClient();
+export { client };
 
 /** Single text model used across the app. */
 export const TEXT_MODEL = 'gpt-5.5';
