@@ -24,7 +24,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { client, errorText as baseErrorText } from '@/lib/zaki';
+import { errorText as baseErrorText } from '@/lib/zaki';
+import { goToSignIn } from '@/lib/firebase';
 import { useAuth } from '@/components/zaki-ui';
 import { IsbarBusy, IsbarShell } from '@/components/isbar-ui';
 import {
@@ -161,7 +162,7 @@ export default function IsbarSignup() {
                 </li>
               ))}
             </ol>
-            <Button size="lg" className="w-full" onClick={() => client.auth.toLogin()}>
+            <Button size="lg" className="w-full" onClick={() => goToSignIn('signup')}>
               Continue with email
             </Button>
             <p className="text-xs text-muted-foreground">
