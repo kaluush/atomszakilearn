@@ -45,8 +45,15 @@ export async function signOutUser() {
   return signOut(firebaseAuth);
 }
 
-export function goToSignIn(mode: 'signin' | 'signup' = 'signin') {
-  const nextUrl = `/auth/sign-in?mode=${mode}`;
+export function goToSignIn(mode: 'signin' | 'signup' = 'signin', returnTo?: string) {
+  const current = returnTo ?? `${window.location.pathname}${window.location.search}`;
+  const params = new URLSearchParams({ mode });
+
+  if (current.startsWith('/') && !current.startsWith('//') && !current.startsWith('/auth/sign-in')) {
+    params.set('redirect', current);
+  }
+
+  const nextUrl = `/auth/sign-in?${params.toString()}`;
   window.history.pushState({}, '', nextUrl);
   window.dispatchEvent(new PopStateEvent('popstate'));
 }
