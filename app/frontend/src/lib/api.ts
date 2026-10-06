@@ -1,4 +1,4 @@
-import { createClient } from '@metagptx/web-sdk';
+import { client } from '@/lib/native-client';
 
 // Create client instance
-export const client = createClient();
+export { client };
