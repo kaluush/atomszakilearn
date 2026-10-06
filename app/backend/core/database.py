@@ -38,12 +38,24 @@ class DatabaseManager:
         Some providers (e.g. Neon) may inject parameters like ``channel_binding``
         that are not supported by asyncpg and cause connection failures.
         """
+        query = dict(url.query)
+
+        # asyncpg does not accept libpq's "sslmode" keyword. Neon supplies
+        # sslmode=require by default, so translate it to asyncpg's "ssl" keyword
+        # instead of dropping transport encryption.
+        if "sslmode" in query:
+            sslmode = query.pop("sslmode")
+            if "ssl" not in query and sslmode:
+                query["ssl"] = sslmode
+            logger.warning("Translated database URL query param sslmode to ssl for asyncpg")
+
         unsupported_params = {"channel_binding"}
-        found = unsupported_params & set(url.query)
+        found = unsupported_params & set(query)
         if found:
             logger.warning(f"Removed unsupported database URL query params: {sorted(found)}")
-            return url.set(query={k: v for k, v in url.query.items() if k not in unsupported_params})
-        return url
+            query = {k: v for k, v in query.items() if k not in unsupported_params}
+
+        return url.set(query=query)
 
     @staticmethod
     def _is_transaction_pooler_url(database_url: str) -> bool:
