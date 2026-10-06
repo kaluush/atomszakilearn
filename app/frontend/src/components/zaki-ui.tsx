@@ -25,6 +25,7 @@ import { Progress } from '@/components/ui/progress';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { goToSignIn, watchAuth } from '@/lib/firebase';
 import { Card, CardContent } from '@/components/ui/card';
 import {
   AI_REVIEW_RULE,
@@ -61,17 +62,20 @@ export function useAuth() {
   const [user, setUser] = useState<AuthUser | null>(null);
 
   useEffect(() => {
-    client.auth
-      .me()
-      .then((res: { data?: AuthUser }) => {
-        if (res?.data) {
-          setUser(res.data);
-          setState('authenticated');
-        } else {
-          setState('anonymous');
-        }
-      })
-      .catch(() => setState('anonymous'));
+    const unsubscribe = watchAuth((firebaseUser) => {
+      if (!firebaseUser) {
+        setUser(null);
+        setState('anonymous');
+        return;
+      }
+      setUser({
+        id: firebaseUser.uid,
+        name: firebaseUser.displayName ?? undefined,
+        email: firebaseUser.email ?? undefined,
+      });
+      setState('authenticated');
+    });
+    return unsubscribe;
   }, []);
 
   return { state, user };
@@ -85,7 +89,7 @@ export function SignInPanel({ blurb }: { blurb: string }) {
         <h2 className="text-xl">Sign in to continue</h2>
         <p className="text-sm text-muted-foreground">{blurb}</p>
       </div>
-      <Button size="lg" className="w-full" onClick={() => client.auth.toLogin()}>
+      <Button size="lg" className="w-full" onClick={() => goToSignIn('signin')}>
         Sign in to Zaki Learn
       </Button>
     </div>
