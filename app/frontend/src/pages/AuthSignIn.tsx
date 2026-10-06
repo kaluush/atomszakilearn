@@ -1,5 +1,5 @@
 import { FormEvent, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { FirebaseError } from 'firebase/app';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -25,7 +25,15 @@ function friendlyMessage(error: unknown): string {
   }
 }
 
+function safeRedirect(value: string | null): string {
+  if (!value || !value.startsWith('/') || value.startsWith('//') || value.startsWith('/auth/sign-in')) {
+    return '/';
+  }
+  return value;
+}
+
 export default function AuthSignIn() {
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const initialMode = params.get('mode') === 'signup' ? 'signup' : 'signin';
   const [mode, setMode] = useState<'signin' | 'signup'>(initialMode);
@@ -37,11 +45,14 @@ export default function AuthSignIn() {
 
   const isSignup = mode === 'signup';
   const title = useMemo(() => (isSignup ? 'Create your Zaki Learn account' : 'Sign in to Zaki Learn'), [isSignup]);
+  const redirectTo = safeRedirect(params.get('redirect'));
 
   const switchMode = (next: 'signin' | 'signup') => {
     setMode(next);
     setMessage('');
-    setParams({ mode: next }, { replace: true });
+    const nextParams: Record<string, string> = { mode: next };
+    if (redirectTo !== '/') nextParams.redirect = redirectTo;
+    setParams(nextParams, { replace: true });
   };
 
   const submit = async (event: FormEvent) => {
@@ -59,8 +70,10 @@ export default function AuthSignIn() {
         await signUpWithEmail(email.trim(), password);
         setMessage('Account created. Check your email to verify it, then you can continue.');
       } else {
-        await signInWithEmail(email.trim(), password);
-        window.location.href = '/';
+        const credential = await signInWithEmail(email.trim(), password);
+        // Ensure Firebase has a usable ID token before entering a protected console.
+        await credential.user.getIdToken();
+        navigate(redirectTo, { replace: true });
       }
     } catch (error) {
       setMessage(friendlyMessage(error));
