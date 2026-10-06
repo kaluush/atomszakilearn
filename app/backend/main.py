@@ -70,16 +70,29 @@ async def lifespan(app: FastAPI):
     logger = logging.getLogger(__name__)
     logger.info("=== Application startup initiated ===")
 
-    # MODULE_STARTUP_START
-    await initialize_database()
-    await initialize_mock_data()
-    await initialize_admin_user()
-    # MODULE_STARTUP_END
+    is_serverless = (
+        os.environ.get("IS_LAMBDA", "").lower() in ("true", "1", "yes")
+        or bool(os.environ.get("VERCEL"))
+        or bool(os.environ.get("AWS_LAMBDA_FUNCTION_NAME"))
+    )
+
+    # On serverless platforms, do not make every cold start depend on Postgres.
+    # Database-backed routes initialize lazily through get_db().
+    if is_serverless:
+        logger.info("Serverless runtime detected; deferring database initialization until first DB request")
+    else:
+        # MODULE_STARTUP_START
+        await initialize_database()
+        await initialize_mock_data()
+        await initialize_admin_user()
+        # MODULE_STARTUP_END
 
     logger.info("=== Application startup completed successfully ===")
     yield
+
     # MODULE_SHUTDOWN_START
-    await close_database()
+    if not is_serverless:
+        await close_database()
     # MODULE_SHUTDOWN_END
 
 
