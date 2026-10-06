@@ -38,12 +38,24 @@ class DatabaseManager:
         Some providers (e.g. Neon) may inject parameters like ``channel_binding``
         that are not supported by asyncpg and cause connection failures.
         """
+        query = dict(url.query)
+
+        # asyncpg does not accept libpq's "sslmode" keyword. Neon supplies
+        # sslmode=require by default, so translate it to asyncpg's "ssl" keyword
+        # instead of dropping transport encryption.
+        if "sslmode" in query:
+            sslmode = query.pop("sslmode")
+            if "ssl" not in query and sslmode:
+                query["ssl"] = sslmode
+            logger.warning("Translated database URL query param sslmode to ssl for asyncpg")
+
         unsupported_params = {"channel_binding"}
-        found = unsupported_params & set(url.query)
+        found = unsupported_params & set(query)
         if found:
             logger.warning(f"Removed unsupported database URL query params: {sorted(found)}")
-            return url.set(query={k: v for k, v in url.query.items() if k not in unsupported_params})
-        return url
+            query = {k: v for k, v in query.items() if k not in unsupported_params}
+
+        return url.set(query=query)
 
     @staticmethod
     def _is_transaction_pooler_url(database_url: str) -> bool:
@@ -139,15 +151,19 @@ class DatabaseManager:
             }
 
             # Check if we're in a Lambda environment using the template's existing flag.
-            is_lambda = os.environ.get("IS_LAMBDA", "").lower() in ("true", "1", "yes")
+            is_serverless = (
+                os.environ.get("IS_LAMBDA", "").lower() in ("true", "1", "yes")
+                or bool(os.environ.get("VERCEL"))
+                or bool(os.environ.get("AWS_LAMBDA_FUNCTION_NAME"))
+            )
 
-            if is_lambda:
+            if is_serverless:
                 if os.environ.get("DB_DISABLE_POOL", "").lower() in ("true", "1", "yes"):
                     # Escape hatch: revert to a fresh connection per request. Use this if
                     # asyncpg raises "cannot switch to state" / event-loop binding errors
                     # under pooling; no code change or redeploy is needed, only the env var.
                     engine_kwargs["poolclass"] = NullPool
-                    logger.info("Using NullPool for Lambda environment (DB_DISABLE_POOL set)")
+                    logger.info("Using NullPool for serverless environment (DB_DISABLE_POOL set)")
                 else:
                     # A warm Lambda container serves one request at a time and is reused
                     # across invocations. Keeping a tiny pool lets connections survive
@@ -161,7 +177,7 @@ class DatabaseManager:
                     engine_kwargs["pool_size"] = int(os.environ.get("DB_POOL_SIZE", "1"))
                     engine_kwargs["max_overflow"] = int(os.environ.get("DB_MAX_OVERFLOW", "2"))
                     engine_kwargs["pool_recycle"] = int(os.environ.get("DB_POOL_RECYCLE", "280"))
-                    logger.info("Using pooled connections for Lambda environment (reuse across warm invocations)")
+                    logger.info("Using pooled connections for serverless environment (reuse across warm invocations)")
             else:
                 # Non-Lambda: Use QueuePool with connection pooling
                 engine_kwargs["pool_pre_ping"] = True  # Verify connections before using them

@@ -26,45 +26,43 @@ from services.auth import initialize_admin_user
 
 
 def setup_logging():
-    """Configure the logging system."""
-    if os.environ.get("IS_LAMBDA") == "true":
-        return
-
-    # Create the logs directory
-    log_dir = "logs"
-    os.makedirs(log_dir, exist_ok=True)
-
-    # Aggregate local app logs by calendar day.
-    log_date = datetime.now().strftime("%Y%m%d")
-    log_file = os.path.join(log_dir, f"app_{log_date}.log")
-
-    # Configure log format
+    """Configure logging without writing to a read-only serverless filesystem."""
     log_format = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    is_serverless = (
+        os.environ.get("IS_LAMBDA", "").lower() in ("true", "1", "yes")
+        or bool(os.environ.get("VERCEL"))
+        or bool(os.environ.get("AWS_LAMBDA_FUNCTION_NAME"))
+    )
 
-    # Configure the root logger
+    handlers = [logging.StreamHandler()]
+    log_file = None
+
+    if not is_serverless:
+        try:
+            log_dir = "logs"
+            os.makedirs(log_dir, exist_ok=True)
+            log_date = datetime.now().strftime("%Y%m%d")
+            log_file = os.path.join(log_dir, f"app_{log_date}.log")
+            handlers.insert(0, logging.FileHandler(log_file, mode="a", encoding="utf-8"))
+            cleanup_old_log_files(log_dir, current_log_file=log_file)
+        except OSError:
+            # Logging must never prevent the application from starting.
+            log_file = None
+
     logging.basicConfig(
         level=logging.DEBUG,
         format=log_format,
-        handlers=[
-            # File handler
-            logging.FileHandler(log_file, mode="a", encoding="utf-8"),
-            # Console handler
-            logging.StreamHandler(),
-        ],
+        handlers=handlers,
     )
-    cleanup_old_log_files(log_dir, current_log_file=log_file)
 
-    # Set log levels for specific modules
     logging.getLogger("uvicorn").setLevel(logging.DEBUG)
     logging.getLogger("fastapi").setLevel(logging.DEBUG)
     logging.getLogger("watchfiles").setLevel(logging.WARNING)
 
-    # Log configuration details
     logger = logging.getLogger(__name__)
     logger.info("=== Logging system initialized ===")
-    logger.info(f"Log file: {log_file}")
+    logger.info("Log destination: %s", log_file or "stdout")
     logger.info("Log level: DEBUG")
-    logger.info(f"Log date: {log_date}")
 
 
 @asynccontextmanager
@@ -72,16 +70,29 @@ async def lifespan(app: FastAPI):
     logger = logging.getLogger(__name__)
     logger.info("=== Application startup initiated ===")
 
-    # MODULE_STARTUP_START
-    await initialize_database()
-    await initialize_mock_data()
-    await initialize_admin_user()
-    # MODULE_STARTUP_END
+    is_serverless = (
+        os.environ.get("IS_LAMBDA", "").lower() in ("true", "1", "yes")
+        or bool(os.environ.get("VERCEL"))
+        or bool(os.environ.get("AWS_LAMBDA_FUNCTION_NAME"))
+    )
+
+    # On serverless platforms, do not make every cold start depend on Postgres.
+    # Database-backed routes initialize lazily through get_db().
+    if is_serverless:
+        logger.info("Serverless runtime detected; deferring database initialization until first DB request")
+    else:
+        # MODULE_STARTUP_START
+        await initialize_database()
+        await initialize_mock_data()
+        await initialize_admin_user()
+        # MODULE_STARTUP_END
 
     logger.info("=== Application startup completed successfully ===")
     yield
+
     # MODULE_SHUTDOWN_START
-    await close_database()
+    if not is_serverless:
+        await close_database()
     # MODULE_SHUTDOWN_END
 
 

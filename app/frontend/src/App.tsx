@@ -5,6 +5,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Index from './pages/Index';
 import AuthCallback from './pages/AuthCallback';
 import AuthError from './pages/AuthError';
+import AuthSignIn from './pages/AuthSignIn';
 import Teacher from './pages/Teacher';
 import TeacherHomework from './pages/TeacherHomework';
 import TeacherHomeworkResults from './pages/TeacherHomeworkResults';
@@ -51,6 +52,7 @@ const AppRoutes = () => (
     <Route path="/isbar/progress" element={<IsbarProgress />} />
     <Route path="/auth/callback" element={<AuthCallback />} />
     <Route path="/auth/error" element={<AuthError />} />
+    <Route path="/auth/sign-in" element={<AuthSignIn />} />
     {/* MODULE_ROUTES_START */}
     {/* MODULE_ROUTES_END */}
   </Routes>

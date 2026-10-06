@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { BookOpenCheck, HeartHandshake, Route as RouteIcon, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { ASSETS, SUBJECT_ORDER, SUBJECTS, client } from '@/lib/zaki';
+import { ASSETS, SUBJECT_ORDER, SUBJECTS } from '@/lib/zaki';
+import { goToSignIn } from '@/lib/firebase';
 import { BrandMark, RoleCard, SubjectBadge, useAuth } from '@/components/zaki-ui';
 
 const PRINCIPLES = [
@@ -41,7 +42,7 @@ export default function Index() {
             <Link to="/teacher">Teacher console</Link>
           </Button>
         ) : state === 'anonymous' ? (
-          <Button onClick={() => client.auth.toLogin()}>Sign in</Button>
+          <Button onClick={() => goToSignIn('signin')}>Sign in</Button>
         ) : (
           <span className="h-9 w-24 animate-pulse rounded-full bg-secondary" />
         )}
