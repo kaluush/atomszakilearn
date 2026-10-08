@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   BookOpen,
   CheckCircle2,
   Heart,
@@ -15,6 +16,8 @@ type ChildName = 'Salman' | 'Siham' | 'Suhaib' | 'Samir' | 'Sudais' | 'Mohamed' 
 type AreaId = 'quran' | 'dua' | 'history' | 'seerah';
 
 type ProgressState = Record<string, Record<string, boolean>>;
+type WordProgress = { attempts: number; correct: number };
+type WordProgressState = Record<string, Record<string, WordProgress>>;
 
 type StaticLesson = {
   id: string;
@@ -23,11 +26,7 @@ type StaticLesson = {
   arabic?: string;
   transliteration?: string;
   source?: string;
-  quiz: {
-    prompt: string;
-    options: string[];
-    answer: string;
-  };
+  quiz: { prompt: string; options: string[]; answer: string };
 };
 
 type QuranWord = {
@@ -54,33 +53,26 @@ type QuranChapter = {
   verses: QuranVerse[];
 };
 
+type RankedWord = QuranWord & {
+  key: string;
+  count: number;
+  verseKeys: string[];
+};
+
+type ExamQuestion = {
+  wordKey: string;
+  prompt: string;
+  options: string[];
+  answer: string;
+};
+
 const CHILDREN: ChildName[] = ['Salman', 'Siham', 'Suhaib', 'Samir', 'Sudais', 'Mohamed', 'Hamza'];
 
 const AREAS = [
-  {
-    id: 'quran' as AreaId,
-    title: 'Qur’an Words',
-    subtitle: 'Learn repeated words, then see them inside real ayat.',
-    icon: BookOpen,
-  },
-  {
-    id: 'dua' as AreaId,
-    title: 'Du‘a',
-    subtitle: 'Short du‘as with simple English meaning.',
-    icon: Heart,
-  },
-  {
-    id: 'history' as AreaId,
-    title: 'Qur’an History',
-    subtitle: 'How revelation came and how the Qur’an was preserved.',
-    icon: Landmark,
-  },
-  {
-    id: 'seerah' as AreaId,
-    title: 'Seerah',
-    subtitle: 'Short lessons from the life of Prophet Muhammad ﷺ.',
-    icon: MoonStar,
-  },
+  { id: 'quran' as AreaId, title: 'Qur’an Words', subtitle: 'Learn common Qur’an words through real ayat.', icon: BookOpen },
+  { id: 'dua' as AreaId, title: 'Du‘a', subtitle: 'Short du‘as with simple English meaning.', icon: Heart },
+  { id: 'history' as AreaId, title: 'Qur’an History', subtitle: 'How revelation came and how the Qur’an was preserved.', icon: Landmark },
+  { id: 'seerah' as AreaId, title: 'Seerah', subtitle: 'Short lessons from the life of Prophet Muhammad ﷺ.', icon: MoonStar },
 ];
 
 const STATIC_LESSONS: Record<Exclude<AreaId, 'quran'>, StaticLesson[]> = {
@@ -92,11 +84,7 @@ const STATIC_LESSONS: Record<Exclude<AreaId, 'quran'>, StaticLesson[]> = {
       transliteration: 'Rabbi zidni ‘ilma',
       body: 'My Lord, increase me in knowledge.',
       source: 'Qur’an 20:114',
-      quiz: {
-        prompt: 'What are you asking Allah to increase?',
-        options: ['Knowledge', 'Money', 'Sleep'],
-        answer: 'Knowledge',
-      },
+      quiz: { prompt: 'What are you asking Allah to increase?', options: ['Knowledge', 'Money', 'Sleep'], answer: 'Knowledge' },
     },
     {
       id: 'dua-good',
@@ -105,11 +93,7 @@ const STATIC_LESSONS: Record<Exclude<AreaId, 'quran'>, StaticLesson[]> = {
       transliteration: 'Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina ‘adhaban-nar',
       body: 'Our Lord, give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.',
       source: 'Qur’an 2:201',
-      quiz: {
-        prompt: 'This du‘a asks for good in how many lives?',
-        options: ['One', 'Two', 'Three'],
-        answer: 'Two',
-      },
+      quiz: { prompt: 'This du‘a asks for good in how many lives?', options: ['One', 'Two', 'Three'], answer: 'Two' },
     },
     {
       id: 'dua-parents',
@@ -118,11 +102,7 @@ const STATIC_LESSONS: Record<Exclude<AreaId, 'quran'>, StaticLesson[]> = {
       transliteration: 'Rabbighfir li wa liwalidayya',
       body: 'My Lord, forgive me and my parents.',
       source: 'Qur’anic du‘a',
-      quiz: {
-        prompt: 'Who are you asking Allah to forgive with you?',
-        options: ['Your parents', 'Only your friends', 'Only your teacher'],
-        answer: 'Your parents',
-      },
+      quiz: { prompt: 'Who are you asking Allah to forgive with you?', options: ['Your parents', 'Only your friends', 'Only your teacher'], answer: 'Your parents' },
     },
   ],
   history: [
@@ -130,31 +110,19 @@ const STATIC_LESSONS: Record<Exclude<AreaId, 'quran'>, StaticLesson[]> = {
       id: 'history-revelation',
       title: 'Revelation Began',
       body: 'The Qur’an was revealed to Prophet Muhammad ﷺ through Angel Jibril. Revelation began in Makkah and continued over many years.',
-      quiz: {
-        prompt: 'Who brought revelation to the Prophet ﷺ?',
-        options: ['Jibril', 'A merchant', 'A king'],
-        answer: 'Jibril',
-      },
+      quiz: { prompt: 'Who brought revelation to the Prophet ﷺ?', options: ['Jibril', 'A merchant', 'A king'], answer: 'Jibril' },
     },
     {
       id: 'history-makkah-madinah',
       title: 'Makkah and Madinah',
-      body: 'Some Qur’anic revelation came before the Hijrah in Makkah, and some came after the Hijrah in Madinah. The setting helps us understand the lessons and circumstances around many ayat.',
-      quiz: {
-        prompt: 'Did all revelation come in only one city?',
-        options: ['Yes', 'No'],
-        answer: 'No',
-      },
+      body: 'Some Qur’anic revelation came before the Hijrah in Makkah, and some came after the Hijrah in Madinah. The setting helps us understand the circumstances around many ayat.',
+      quiz: { prompt: 'Did all revelation come in only one city?', options: ['Yes', 'No'], answer: 'No' },
     },
     {
       id: 'history-preservation',
       title: 'Preserving the Qur’an',
       body: 'The Qur’an was memorized and written during the Prophet’s ﷺ lifetime. The Muslim community continued carefully preserving and transmitting it.',
-      quiz: {
-        prompt: 'How was the Qur’an preserved?',
-        options: ['By memory and writing', 'Only by pictures', 'Only by one person'],
-        answer: 'By memory and writing',
-      },
+      quiz: { prompt: 'How was the Qur’an preserved?', options: ['By memory and writing', 'Only by pictures', 'Only by one person'], answer: 'By memory and writing' },
     },
   ],
   seerah: [
@@ -162,92 +130,102 @@ const STATIC_LESSONS: Record<Exclude<AreaId, 'quran'>, StaticLesson[]> = {
       id: 'seerah-trust',
       title: 'Known for Trustworthiness',
       body: 'Before prophethood, Muhammad ﷺ was known among his people for honesty and trustworthiness. Good character was part of his life before revelation began.',
-      quiz: {
-        prompt: 'Which quality is highlighted in this lesson?',
-        options: ['Trustworthiness', 'Laziness', 'Boasting'],
-        answer: 'Trustworthiness',
-      },
+      quiz: { prompt: 'Which quality is highlighted in this lesson?', options: ['Trustworthiness', 'Laziness', 'Boasting'], answer: 'Trustworthiness' },
     },
     {
       id: 'seerah-hira',
       title: 'The First Revelation',
       body: 'Prophet Muhammad ﷺ used to spend time in the cave of Hira. There, the first revelation came to him through Angel Jibril.',
-      quiz: {
-        prompt: 'Where did the first revelation come to the Prophet ﷺ?',
-        options: ['Cave of Hira', 'A marketplace', 'A ship'],
-        answer: 'Cave of Hira',
-      },
+      quiz: { prompt: 'Where did the first revelation come to the Prophet ﷺ?', options: ['Cave of Hira', 'A marketplace', 'A ship'], answer: 'Cave of Hira' },
     },
     {
       id: 'seerah-hijrah',
       title: 'The Hijrah',
       body: 'The Prophet ﷺ and the Muslims migrated from Makkah to Madinah. This migration, called the Hijrah, became a major turning point for the Muslim community.',
-      quiz: {
-        prompt: 'The Hijrah was a journey from Makkah to where?',
-        options: ['Madinah', 'Damascus', 'Cairo'],
-        answer: 'Madinah',
-      },
+      quiz: { prompt: 'The Hijrah was a journey from Makkah to where?', options: ['Madinah', 'Damascus', 'Cairo'], answer: 'Madinah' },
     },
   ],
 };
 
-function readProgress(): ProgressState {
+function readJson<T>(key: string, fallback: T): T {
   try {
-    return JSON.parse(localStorage.getItem('zakilearn-kids-progress-v1') || '{}');
+    return JSON.parse(localStorage.getItem(key) || '') as T;
   } catch {
-    return {};
+    return fallback;
   }
+}
+
+function normalizeArabic(value: string) {
+  return (value || '')
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+    .replace(/[ٱأإآ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .trim();
+}
+
+function arabicDigits(value: number) {
+  const digits = '٠١٢٣٤٥٦٧٨٩';
+  return String(value).replace(/\d/g, (digit) => digits[Number(digit)]);
+}
+
+function cleanOptions(values: string[], answer: string) {
+  const unique = Array.from(new Set(values.filter(Boolean)));
+  if (!unique.includes(answer)) unique.unshift(answer);
+  return unique.slice(0, 3);
 }
 
 function KidsLearn() {
   const [child, setChild] = useState<ChildName | null>(null);
   const [area, setArea] = useState<AreaId | null>(null);
-  const [progress, setProgress] = useState<ProgressState>(() => readProgress());
+  const [progress, setProgress] = useState<ProgressState>(() => readJson('zakilearn-kids-progress-v1', {}));
+  const [wordProgress, setWordProgress] = useState<WordProgressState>(() => readJson('zakilearn-word-progress-v1', {}));
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [chapterStart, setChapterStart] = useState(1);
   const [chapterEnd, setChapterEnd] = useState(2);
   const [chapter, setChapter] = useState<QuranChapter | null>(null);
   const [quranLoading, setQuranLoading] = useState(false);
   const [quranError, setQuranError] = useState('');
-  const [selectedWord, setSelectedWord] = useState<string | null>(null);
+  const [lessonNumber, setLessonNumber] = useState(1);
+  const [lessonStep, setLessonStep] = useState(0);
+  const [examIndex, setExamIndex] = useState(0);
+  const [examAnswers, setExamAnswers] = useState<Record<string, string>>({});
+  const [examDone, setExamDone] = useState(false);
   const [aiLoadingKey, setAiLoadingKey] = useState<string | null>(null);
   const [aiHelp, setAiHelp] = useState<Record<string, string>>({});
   const [aiErrors, setAiErrors] = useState<Record<string, string>>({});
 
-  useEffect(() => {
-    localStorage.setItem('zakilearn-kids-progress-v1', JSON.stringify(progress));
-  }, [progress]);
+  useEffect(() => localStorage.setItem('zakilearn-kids-progress-v1', JSON.stringify(progress)), [progress]);
+  useEffect(() => localStorage.setItem('zakilearn-word-progress-v1', JSON.stringify(wordProgress)), [wordProgress]);
 
   const childProgress = child ? progress[child] || {} : {};
+  const childWordProgress = child ? wordProgress[child] || {} : {};
   const completedCount = Object.values(childProgress).filter(Boolean).length;
 
   const markComplete = (lessonId: string) => {
     if (!child) return;
-    setProgress((current) => ({
-      ...current,
-      [child]: {
-        ...(current[child] || {}),
-        [lessonId]: true,
-      },
-    }));
+    setProgress((current) => ({ ...current, [child]: { ...(current[child] || {}), [lessonId]: true } }));
+  };
+
+  const resetLesson = () => {
+    setLessonStep(0);
+    setExamIndex(0);
+    setExamAnswers({});
+    setExamDone(false);
   };
 
   const loadChapter = async () => {
     setQuranLoading(true);
     setQuranError('');
     setChapter(null);
-    setSelectedWord(null);
+    setLessonNumber(1);
+    resetLesson();
     try {
       const start = Math.min(chapterStart, chapterEnd);
       const end = Math.max(chapterStart, chapterEnd);
-      if (end - start > 9) {
-        throw new Error('Choose at most 10 Surahs at a time for this family version.');
-      }
+      if (end - start > 9) throw new Error('Choose at most 10 Surahs at a time for this family version.');
       const response = await fetch(`/api/kids/quran/range/${start}/${end}`);
       const payload = await response.json();
-      if (!response.ok) {
-        throw new Error(payload?.detail || 'Unable to load Qur’an content.');
-      }
+      if (!response.ok) throw new Error(payload?.detail || 'Unable to load Qur’an content.');
       setChapter(payload as QuranChapter);
     } catch (error) {
       setQuranError(error instanceof Error ? error.message : 'Unable to load Qur’an content.');
@@ -256,44 +234,120 @@ function KidsLearn() {
     }
   };
 
-  const repeatedWords = useMemo(() => {
+  const repeatedWords = useMemo<RankedWord[]>(() => {
     if (!chapter) return [];
-    const map = new Map<string, { arabic: string; translation: string; transliteration: string; count: number; verseKeys: Set<string> }>();
-
+    const map = new Map<string, RankedWord>();
     for (const verse of chapter.verses) {
       for (const word of verse.words) {
-        const key = (word.simple_arabic || word.arabic).trim();
+        const key = normalizeArabic(word.simple_arabic || word.arabic);
         if (!key) continue;
         const current = map.get(key);
         if (current) {
           current.count += 1;
-          current.verseKeys.add(verse.verse_key);
+          if (!current.verseKeys.includes(verse.verse_key)) current.verseKeys.push(verse.verse_key);
           if (!current.translation && word.translation) current.translation = word.translation;
+          if (!current.transliteration && word.transliteration) current.transliteration = word.transliteration;
         } else {
-          map.set(key, {
-            arabic: word.arabic || key,
-            translation: word.translation,
-            transliteration: word.transliteration,
-            count: 1,
-            verseKeys: new Set([verse.verse_key]),
-          });
+          map.set(key, { ...word, key, count: 1, verseKeys: [verse.verse_key] });
         }
       }
     }
-
     return Array.from(map.values())
-      .filter((item) => item.count > 1)
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 12)
-      .map((item) => ({ ...item, verseKeys: Array.from(item.verseKeys) }));
+      .filter((word) => word.count > 1 && word.translation)
+      .sort((a, b) => b.count - a.count);
   }, [chapter]);
 
-  const matchingVerses = useMemo(() => {
-    if (!chapter || !selectedWord) return [];
-    const selected = repeatedWords.find((word) => word.arabic === selectedWord);
-    if (!selected) return [];
-    return chapter.verses.filter((verse) => selected.verseKeys.includes(verse.verse_key));
-  }, [chapter, repeatedWords, selectedWord]);
+  const rankedWords = useMemo(() => {
+    return [...repeatedWords].sort((a, b) => {
+      const ap = childWordProgress[a.key] || { attempts: 0, correct: 0 };
+      const bp = childWordProgress[b.key] || { attempts: 0, correct: 0 };
+      const aUnseen = ap.attempts === 0 ? 0 : 1;
+      const bUnseen = bp.attempts === 0 ? 0 : 1;
+      if (aUnseen !== bUnseen) return aUnseen - bUnseen;
+      if (ap.correct !== bp.correct) return ap.correct - bp.correct;
+      return b.count - a.count;
+    });
+  }, [repeatedWords, childWordProgress]);
+
+  const lessonWords = useMemo(() => rankedWords.slice(0, 4), [rankedWords]);
+
+  const reviewWords = useMemo(
+    () =>
+      repeatedWords
+        .filter((word) => {
+          const p = childWordProgress[word.key];
+          return p && p.attempts > 0 && p.correct < 2 && !lessonWords.some((lessonWord) => lessonWord.key === word.key);
+        })
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 2),
+    [repeatedWords, childWordProgress, lessonWords]
+  );
+
+  const learnedStats = useMemo(() => {
+    const learned = repeatedWords.filter((word) => (childWordProgress[word.key]?.correct || 0) > 0);
+    return { words: learned.length, occurrences: learned.reduce((sum, word) => sum + word.count, 0) };
+  }, [repeatedWords, childWordProgress]);
+
+  const exampleVersesFor = (word: RankedWord) => {
+    if (!chapter) return [];
+    const lessonKeys = new Set(lessonWords.map((item) => item.key));
+    return chapter.verses
+      .filter((verse) => verse.words.some((item) => normalizeArabic(item.simple_arabic || item.arabic) === word.key))
+      .map((verse) => ({
+        verse,
+        overlap: verse.words.filter((item) => lessonKeys.has(normalizeArabic(item.simple_arabic || item.arabic))).length,
+      }))
+      .sort((a, b) => b.overlap - a.overlap || a.verse.words.length - b.verse.words.length)
+      .slice(0, 2)
+      .map((item) => item.verse);
+  };
+
+  const examQuestions = useMemo<ExamQuestion[]>(() => {
+    return lessonWords.map((word, index) => {
+      if (index % 2 === 0) {
+        const choices = [
+          word.translation,
+          ...lessonWords.filter((item) => item.key !== word.key).map((item) => item.translation),
+          ...repeatedWords.filter((item) => item.key !== word.key).slice(0, 4).map((item) => item.translation),
+        ];
+        return {
+          wordKey: word.key,
+          prompt: `What does ${word.arabic} mean?`,
+          options: cleanOptions(choices, word.translation),
+          answer: word.translation,
+        };
+      }
+      const choices = [
+        word.arabic,
+        ...lessonWords.filter((item) => item.key !== word.key).map((item) => item.arabic),
+        ...repeatedWords.filter((item) => item.key !== word.key).slice(0, 4).map((item) => item.arabic),
+      ];
+      return {
+        wordKey: word.key,
+        prompt: `Which Qur’an word means “${word.translation}”?`,
+        options: cleanOptions(choices, word.arabic),
+        answer: word.arabic,
+      };
+    });
+  }, [lessonWords, repeatedWords]);
+
+  const finishExam = () => {
+    if (!child) return;
+    setWordProgress((current) => {
+      const nextChild = { ...(current[child] || {}) };
+      for (const question of examQuestions) {
+        const previous = nextChild[question.wordKey] || { attempts: 0, correct: 0 };
+        const correct = examAnswers[question.wordKey] === question.answer;
+        nextChild[question.wordKey] = {
+          attempts: previous.attempts + 1,
+          correct: previous.correct + (correct ? 1 : 0),
+        };
+      }
+      return { ...current, [child]: nextChild };
+    });
+    markComplete(`quran-${chapterStart}-${chapterEnd}-lesson-${lessonNumber}`);
+    setExamDone(true);
+  };
 
   const explainWithAi = async (key: string, title: string, sourceText: string) => {
     if (!child || !area) return;
@@ -303,17 +357,10 @@ function KidsLearn() {
       const response = await fetch('/api/kids/ai/explain', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          child,
-          area,
-          title,
-          source_text: sourceText,
-        }),
+        body: JSON.stringify({ child, area, title, source_text: sourceText }),
       });
       const payload = await response.json();
-      if (!response.ok) {
-        throw new Error(payload?.detail || 'Zaki could not explain this lesson right now.');
-      }
+      if (!response.ok) throw new Error(payload?.detail || 'Zaki could not explain this lesson right now.');
       setAiHelp((current) => ({ ...current, [key]: payload.explanation }));
     } catch (error) {
       setAiErrors((current) => ({
@@ -325,18 +372,36 @@ function KidsLearn() {
     }
   };
 
-  const quranQuiz = useMemo(() => {
-    if (repeatedWords.length < 3) return null;
-    const target = repeatedWords[0];
-    const distractors = repeatedWords
-      .slice(1)
-      .map((word) => word.translation)
-      .filter((value) => value && value !== target.translation)
-      .slice(0, 2);
-    if (!target.translation || distractors.length < 2) return null;
-    const options = [target.translation, ...distractors].sort((a, b) => a.localeCompare(b));
-    return { target, options };
-  }, [repeatedWords]);
+  const renderMushafAyah = (verse: QuranVerse, focusWord: RankedWord) => {
+    const lessonKeys = new Set(lessonWords.map((word) => word.key));
+    const pieces = verse.arabic.split(/\s+/);
+    return (
+      <div key={verse.verse_key} className="mb-5 last:mb-0">
+        <div
+          dir="rtl"
+          className="rounded-xl border-[5px] border-double border-emerald-800/35 bg-[#fffdf3] px-5 py-6 text-center text-[30px] leading-[2.25] text-slate-950 shadow-inner sm:text-[36px]"
+          style={{ fontFamily: '"Amiri Quran", "Noto Naskh Arabic", "Scheherazade New", serif' }}
+        >
+          {pieces.map((piece, index) => {
+            const normalized = normalizeArabic(piece);
+            const isLessonWord = lessonKeys.has(normalized);
+            const isFocus = normalized === focusWord.key;
+            return (
+              <span
+                key={`${piece}-${index}`}
+                className={isFocus ? 'rounded bg-emerald-200/80 px-1' : isLessonWord ? 'rounded bg-amber-100 px-1' : ''}
+              >
+                {piece}{' '}
+              </span>
+            );
+          })}
+          <span className="mx-1 inline-block text-emerald-800">۝{arabicDigits(verse.verse_number)}</span>
+        </div>
+        <div className="mt-3 text-sm font-semibold text-emerald-800">Ayah {verse.verse_key}</div>
+        <p className="mt-1 text-sm leading-6 text-slate-700">{verse.translation}</p>
+      </div>
+    );
+  };
 
   if (!child) {
     return (
@@ -349,17 +414,10 @@ function KidsLearn() {
             <h1 className="text-3xl font-bold tracking-tight text-slate-900">ZakiLearn</h1>
             <p className="mt-2 text-slate-600">Choose your name to start learning.</p>
           </div>
-
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {CHILDREN.map((name) => (
-              <button
-                key={name}
-                onClick={() => setChild(name)}
-                className="rounded-3xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-              >
-                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100">
-                  <UserRound className="h-6 w-6 text-slate-700" />
-                </div>
+              <button key={name} onClick={() => setChild(name)} className="rounded-3xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100"><UserRound className="h-6 w-6 text-slate-700" /></div>
                 <div className="text-lg font-semibold text-slate-900">{name}</div>
                 <div className="mt-1 text-xs text-slate-500">Tap to continue</div>
               </button>
@@ -374,30 +432,18 @@ function KidsLearn() {
     return (
       <main className="min-h-screen bg-gradient-to-b from-emerald-50 via-white to-sky-50 px-4 py-6">
         <div className="mx-auto max-w-4xl">
-          <div className="mb-6 flex items-center justify-between">
+          <div className="mb-6 flex items-center justify-between gap-4">
             <div>
               <p className="text-sm font-medium text-emerald-700">Assalamu alaikum, {child}</p>
               <h1 className="text-3xl font-bold text-slate-900">What do you want to learn?</h1>
               <p className="mt-1 text-sm text-slate-500">{completedCount} lessons completed on this device</p>
             </div>
-            <button
-              onClick={() => setChild(null)}
-              className="rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm"
-            >
-              Switch child
-            </button>
+            <button onClick={() => setChild(null)} className="rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm">Switch child</button>
           </div>
-
           <div className="grid gap-4 sm:grid-cols-2">
             {AREAS.map(({ id, title, subtitle, icon: Icon }) => (
-              <button
-                key={id}
-                onClick={() => setArea(id)}
-                className="group rounded-3xl border border-slate-200 bg-white p-6 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
-              >
-                <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
-                  <Icon className="h-6 w-6" />
-                </div>
+              <button key={id} onClick={() => setArea(id)} className="rounded-3xl border border-slate-200 bg-white p-6 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
+                <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700"><Icon className="h-6 w-6" /></div>
                 <h2 className="text-xl font-bold text-slate-900">{title}</h2>
                 <p className="mt-2 text-sm leading-6 text-slate-600">{subtitle}</p>
                 <div className="mt-5 text-sm font-semibold text-emerald-700">Start learning →</div>
@@ -410,17 +456,13 @@ function KidsLearn() {
   }
 
   const areaMeta = AREAS.find((item) => item.id === area)!;
+  const currentWord = lessonStep > 0 && lessonStep <= lessonWords.length ? lessonWords[lessonStep - 1] : null;
+  const currentQuestion = examQuestions[examIndex];
 
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-6">
       <div className="mx-auto max-w-4xl">
-        <button
-          onClick={() => {
-            setArea(null);
-            setAnswers({});
-          }}
-          className="mb-5 flex items-center gap-2 text-sm font-semibold text-slate-600"
-        >
+        <button onClick={() => { setArea(null); setAnswers({}); }} className="mb-5 flex items-center gap-2 text-sm font-semibold text-slate-600">
           <ArrowLeft className="h-4 w-4" /> Back
         </button>
 
@@ -435,163 +477,187 @@ function KidsLearn() {
             <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
               <label className="text-sm font-semibold text-slate-800">Choose a Surah range</label>
               <div className="mt-3 flex flex-wrap items-end gap-2">
-                <label className="text-xs font-medium text-slate-500">
-                  From
-                  <input
-                    type="number"
-                    min={1}
-                    max={114}
-                    value={chapterStart}
-                    onChange={(event) => setChapterStart(Math.min(114, Math.max(1, Number(event.target.value) || 1)))}
-                    className="mt-1 block w-24 rounded-2xl border border-slate-300 px-4 py-3 text-lg font-semibold text-slate-900 outline-none focus:border-emerald-500"
-                  />
+                <label className="text-xs font-medium text-slate-500">From
+                  <input type="number" min={1} max={114} value={chapterStart} onChange={(event) => setChapterStart(Math.min(114, Math.max(1, Number(event.target.value) || 1)))} className="mt-1 block w-24 rounded-2xl border border-slate-300 px-4 py-3 text-lg font-semibold text-slate-900 outline-none focus:border-emerald-500" />
                 </label>
-                <label className="text-xs font-medium text-slate-500">
-                  To
-                  <input
-                    type="number"
-                    min={1}
-                    max={114}
-                    value={chapterEnd}
-                    onChange={(event) => setChapterEnd(Math.min(114, Math.max(1, Number(event.target.value) || 1)))}
-                    className="mt-1 block w-24 rounded-2xl border border-slate-300 px-4 py-3 text-lg font-semibold text-slate-900 outline-none focus:border-emerald-500"
-                  />
+                <label className="text-xs font-medium text-slate-500">To
+                  <input type="number" min={1} max={114} value={chapterEnd} onChange={(event) => setChapterEnd(Math.min(114, Math.max(1, Number(event.target.value) || 1)))} className="mt-1 block w-24 rounded-2xl border border-slate-300 px-4 py-3 text-lg font-semibold text-slate-900 outline-none focus:border-emerald-500" />
                 </label>
-                <button
-                  onClick={loadChapter}
-                  disabled={quranLoading}
-                  className="flex items-center gap-2 rounded-2xl bg-emerald-600 px-5 py-3 font-semibold text-white disabled:opacity-60"
-                >
-                  <Search className="h-4 w-4" />
-                  {quranLoading ? 'Loading…' : 'Find repeated words'}
+                <button onClick={loadChapter} disabled={quranLoading} className="flex items-center gap-2 rounded-2xl bg-emerald-600 px-5 py-3 font-semibold text-white disabled:opacity-60">
+                  <Search className="h-4 w-4" /> {quranLoading ? 'Building lesson…' : 'Build my lesson'}
                 </button>
               </div>
-              <p className="mt-3 text-xs leading-5 text-slate-500">
-                Choose up to 10 Surahs at a time. ZakiLearn now uses UmmahAPI for full-Qur’an word-by-word learning. Quran Foundation remains an optional backup if its credentials become available later.
-              </p>
-              {quranError && (
-                <div className="mt-4 rounded-2xl bg-amber-50 p-4 text-sm leading-6 text-amber-900">{quranError}</div>
-              )}
+              <p className="mt-3 text-xs leading-5 text-slate-500">Choose up to 10 Surahs. ZakiLearn finds the most useful repeated words, teaches four at a time, then checks understanding.</p>
+              {quranError && <div className="mt-4 rounded-2xl bg-amber-50 p-4 text-sm leading-6 text-amber-900">{quranError}</div>}
             </div>
 
-            {chapter && (
-              <>
-                <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-                  <div className="mb-4 flex items-end justify-between gap-3">
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Most repeated</p>
-                      <h2 className="text-xl font-bold text-slate-900">Words to learn first</h2>
-                    </div>
-                    <div className="text-right text-xs text-slate-500">
-                      <div>{chapter.translation}</div>
-                      <div>{chapter.source}</div>
-                    </div>
+            {chapter && lessonWords.length > 0 && (
+              <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wide text-emerald-700">Lesson {lessonNumber}</p>
+                    <h2 className="text-2xl font-bold text-slate-900">
+                      {lessonStep === 0 ? 'Words to learn' : lessonStep <= lessonWords.length ? `Word ${lessonStep} of ${lessonWords.length}` : 'Quick exam'}
+                    </h2>
                   </div>
-
-                  {repeatedWords.length === 0 ? (
-                    <p className="text-sm text-slate-600">No repeated surface words were found in this Surah. Try another chapter.</p>
-                  ) : (
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                      {repeatedWords.map((word) => (
-                        <button
-                          key={word.arabic + word.translation}
-                          onClick={() => setSelectedWord(word.arabic)}
-                          className={`rounded-2xl border p-4 text-left transition ${
-                            selectedWord === word.arabic
-                              ? 'border-emerald-500 bg-emerald-50'
-                              : 'border-slate-200 hover:border-emerald-300'
-                          }`}
-                        >
-                          <div dir="rtl" className="text-2xl font-semibold text-slate-900">{word.arabic}</div>
-                          <div className="mt-2 text-sm font-medium text-slate-700">
-                            {word.translation || (chapter.word_meanings_available ? 'Meaning unavailable' : 'Tap to learn in context')}
-                          </div>
-                          {word.transliteration && <div className="mt-1 text-xs text-slate-500">{word.transliteration}</div>}
-                          <div className="mt-2 text-xs font-semibold text-emerald-700">{word.count} times</div>
-                        </button>
-                      ))}
-                    </div>
-                  )}
+                  <div className="text-right text-xs text-slate-500">
+                    <div>{chapter.translation}</div>
+                    <div>{chapter.source}</div>
+                    <div className="mt-1 font-semibold text-emerald-700">{learnedStats.words} words learned · {learnedStats.occurrences} appearances unlocked</div>
+                  </div>
                 </div>
 
-                {selectedWord && matchingVerses.length > 0 && (
-                  <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-                    <h2 className="text-xl font-bold text-slate-900">See the word inside the Qur’an</h2>
-                    <div className="mt-4 space-y-4">
-                      {matchingVerses.map((verse) => (
-                        <div key={verse.verse_key} className="rounded-2xl bg-slate-50 p-4">
-                          <div className="text-xs font-bold text-emerald-700">Ayah {verse.verse_key}</div>
-                          <div dir="rtl" className="mt-3 text-right text-2xl leading-loose text-slate-900">{verse.arabic}</div>
-                          <p className="mt-3 text-sm leading-6 text-slate-700">{verse.translation}</p>
+                {lessonStep === 0 && (
+                  <>
+                    {reviewWords.length > 0 && (
+                      <div className="mb-5 rounded-2xl bg-amber-50 p-4">
+                        <div className="text-xs font-bold uppercase tracking-wide text-amber-800">Quick review</div>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {reviewWords.map((word) => (
+                            <span key={word.key} className="rounded-full bg-white px-3 py-2 text-sm text-slate-700 shadow-sm">
+                              <span dir="rtl" className="mr-2 text-lg font-semibold">{word.arabic}</span>{word.translation}
+                            </span>
+                          ))}
                         </div>
-                      ))}
+                      </div>
+                    )}
+
+                    <p className="mb-4 text-sm leading-6 text-slate-600">Learn these four words first. Next, you will see each one inside selected Qur’an ayat.</p>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {lessonWords.map((word) => {
+                        const p = childWordProgress[word.key] || { attempts: 0, correct: 0 };
+                        return (
+                          <div key={word.key} className="rounded-2xl border border-slate-200 p-4">
+                            <div dir="rtl" className="text-3xl font-semibold text-slate-950" style={{ fontFamily: '"Amiri Quran", "Noto Naskh Arabic", serif' }}>{word.arabic}</div>
+                            <div className="mt-2 text-base font-semibold text-slate-800">{word.translation}</div>
+                            {word.transliteration && <div className="mt-1 text-sm text-slate-500">{word.transliteration}</div>}
+                            <div className="mt-2 text-xs font-semibold text-emerald-700">{word.count} times in this range · {p.correct >= 2 ? 'Strong' : p.attempts > 0 ? 'Learning' : 'New'}</div>
+                          </div>
+                        );
+                      })}
                     </div>
+                  </>
+                )}
+
+                {currentWord && (
+                  <>
+                    <div className="mb-4 rounded-2xl bg-emerald-50 p-4">
+                      <div className="flex flex-wrap items-end justify-between gap-3">
+                        <div>
+                          <div dir="rtl" className="text-4xl font-semibold text-slate-950" style={{ fontFamily: '"Amiri Quran", "Noto Naskh Arabic", serif' }}>{currentWord.arabic}</div>
+                          <div className="mt-2 text-lg font-bold text-slate-900">{currentWord.translation}</div>
+                          {currentWord.transliteration && <div className="text-sm text-slate-500">{currentWord.transliteration}</div>}
+                        </div>
+                        <div className="text-sm font-semibold text-emerald-800">{currentWord.count} appearances</div>
+                      </div>
+                    </div>
+
+                    <div className="mb-3 text-sm font-semibold text-slate-700">See it in the Qur’an</div>
+                    {exampleVersesFor(currentWord).map((verse) => renderMushafAyah(verse, currentWord))}
+
                     <button
                       onClick={() =>
                         explainWithAi(
-                          `quran-help-${chapter.chapter_start}-${chapter.chapter_end}-${selectedWord}`,
-                          `Qur’an word: ${selectedWord}`,
-                          matchingVerses
-                            .map((verse) => `Ayah ${verse.verse_key}: ${verse.translation}`)
-                            .join(' ')
+                          `quran-word-${currentWord.key}`,
+                          `Qur’an word: ${currentWord.arabic} — ${currentWord.translation}`,
+                          exampleVersesFor(currentWord).map((verse) => `Ayah ${verse.verse_key}: ${verse.translation}`).join(' ')
                         )
                       }
-                      disabled={aiLoadingKey === `quran-help-${chapter.chapter_start}-${chapter.chapter_end}-${selectedWord}`}
-                      className="mt-4 rounded-2xl bg-sky-600 px-4 py-3 text-sm font-semibold text-white disabled:opacity-60"
+                      disabled={aiLoadingKey === `quran-word-${currentWord.key}`}
+                      className="rounded-2xl bg-sky-600 px-4 py-3 text-sm font-semibold text-white disabled:opacity-60"
                     >
-                      {aiLoadingKey === `quran-help-${chapter.chapter_start}-${chapter.chapter_end}-${selectedWord}`
-                        ? 'Zaki is thinking…'
-                        : 'Explain this simply'}
+                      {aiLoadingKey === `quran-word-${currentWord.key}` ? 'Zaki is thinking…' : 'Explain this word simply'}
                     </button>
-                    {aiHelp[`quran-help-${chapter.chapter_start}-${chapter.chapter_end}-${selectedWord}`] && (
+                    {aiHelp[`quran-word-${currentWord.key}`] && (
                       <div className="mt-4 rounded-2xl border border-sky-100 bg-sky-50 p-4 text-sm leading-6 text-slate-700">
-                        <div className="mb-1 font-bold text-sky-800">Zaki explains</div>
-                        {aiHelp[`quran-help-${chapter.chapter_start}-${chapter.chapter_end}-${selectedWord}`]}
+                        <div className="mb-1 font-bold text-sky-800">Zaki explains</div>{aiHelp[`quran-word-${currentWord.key}`]}
                       </div>
                     )}
-                    {aiErrors[`quran-help-${chapter.chapter_start}-${chapter.chapter_end}-${selectedWord}`] && (
-                      <div className="mt-3 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">
-                        {aiErrors[`quran-help-${chapter.chapter_start}-${chapter.chapter_end}-${selectedWord}`]}
-                      </div>
-                    )}
-                  </div>
+                    {aiErrors[`quran-word-${currentWord.key}`] && <div className="mt-3 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">{aiErrors[`quran-word-${currentWord.key}`]}</div>}
+                  </>
                 )}
 
-                {quranQuiz && (
-                  <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-sky-700">Quick check</p>
-                    <h2 className="mt-1 text-lg font-bold text-slate-900">
-                      What does <span dir="rtl" className="mx-1 inline-block text-2xl">{quranQuiz.target.arabic}</span> mean?
-                    </h2>
+                {lessonStep > lessonWords.length && !examDone && currentQuestion && (
+                  <div>
+                    <div className="mb-2 text-xs font-bold uppercase tracking-wide text-sky-700">Question {examIndex + 1} of {examQuestions.length}</div>
+                    <h3 className="text-xl font-bold text-slate-900">{currentQuestion.prompt}</h3>
                     <div className="mt-4 grid gap-2">
-                      {quranQuiz.options.map((option) => {
-                        const key = `quran-${chapter.chapter_start}-${chapter.chapter_end}`;
-                        const chosen = answers[key];
-                        const isCorrect = chosen === quranQuiz.target.translation;
+                      {currentQuestion.options.map((option) => {
+                        const chosen = examAnswers[currentQuestion.wordKey];
+                        const isArabic = option === lessonWords.find((word) => word.key === currentQuestion.wordKey)?.arabic || lessonWords.some((word) => word.arabic === option);
                         return (
                           <button
                             key={option}
-                            onClick={() => {
-                              setAnswers((current) => ({ ...current, [key]: option }));
-                              if (option === quranQuiz.target.translation) markComplete(key);
-                            }}
-                            className={`rounded-2xl border px-4 py-3 text-left text-sm font-medium ${
-                              chosen === option
-                                ? option === quranQuiz.target.translation
-                                  ? 'border-emerald-500 bg-emerald-50 text-emerald-900'
-                                  : 'border-rose-300 bg-rose-50 text-rose-900'
-                                : 'border-slate-200 bg-white text-slate-700'
-                            }`}
+                            onClick={() => setExamAnswers((current) => ({ ...current, [currentQuestion.wordKey]: option }))}
+                            className={`rounded-2xl border px-4 py-3 text-left font-medium ${chosen === option ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 bg-white'}`}
                           >
-                            {option}
-                            {chosen === option && isCorrect && <CheckCircle2 className="ml-2 inline h-4 w-4" />}
+                            <span dir={isArabic ? 'rtl' : 'ltr'} className={isArabic ? 'text-2xl' : 'text-sm'} style={isArabic ? { fontFamily: '"Amiri Quran", "Noto Naskh Arabic", serif' } : undefined}>{option}</span>
                           </button>
                         );
                       })}
                     </div>
                   </div>
                 )}
-              </>
+
+                {examDone && (
+                  <div className="rounded-2xl bg-emerald-50 p-5">
+                    <CheckCircle2 className="h-8 w-8 text-emerald-600" />
+                    <h3 className="mt-2 text-xl font-bold text-slate-900">Lesson complete</h3>
+                    <p className="mt-1 text-sm leading-6 text-slate-700">
+                      You got {examQuestions.filter((question) => examAnswers[question.wordKey] === question.answer).length} of {examQuestions.length} correct.
+                      Words you miss will come back for review in future lessons.
+                    </p>
+                    <button
+                      onClick={() => { setLessonNumber((value) => value + 1); resetLesson(); }}
+                      className="mt-4 rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white"
+                    >
+                      Next lesson
+                    </button>
+                  </div>
+                )}
+
+                {!examDone && (
+                  <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
+                    <button
+                      onClick={() => {
+                        if (lessonStep > 0) {
+                          if (lessonStep > lessonWords.length && examIndex > 0) setExamIndex((value) => value - 1);
+                          else setLessonStep((value) => Math.max(0, value - 1));
+                        }
+                      }}
+                      disabled={lessonStep === 0}
+                      className="flex items-center gap-2 rounded-2xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 disabled:opacity-40"
+                    >
+                      <ArrowLeft className="h-4 w-4" /> Previous
+                    </button>
+
+                    {lessonStep <= lessonWords.length ? (
+                      <button
+                        onClick={() => setLessonStep((value) => value + 1)}
+                        className="flex items-center gap-2 rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white"
+                      >
+                        {lessonStep === lessonWords.length ? 'Start exam' : 'Next'} <ArrowRight className="h-4 w-4" />
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => {
+                          if (!examAnswers[currentQuestion.wordKey]) return;
+                          if (examIndex < examQuestions.length - 1) setExamIndex((value) => value + 1);
+                          else finishExam();
+                        }}
+                        disabled={!examAnswers[currentQuestion.wordKey]}
+                        className="flex items-center gap-2 rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white disabled:opacity-40"
+                      >
+                        {examIndex === examQuestions.length - 1 ? 'Finish exam' : 'Next question'} <ArrowRight className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {chapter && lessonWords.length === 0 && (
+              <div className="rounded-3xl border border-slate-200 bg-white p-5 text-sm text-slate-700 shadow-sm">No repeated word meanings were available for this range. Try a different range.</div>
             )}
           </section>
         ) : (
@@ -603,75 +669,25 @@ function KidsLearn() {
               return (
                 <article key={lesson.id} className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
                   <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h2 className="text-xl font-bold text-slate-900">{lesson.title}</h2>
-                      {lesson.source && <p className="mt-1 text-xs font-semibold text-emerald-700">{lesson.source}</p>}
-                    </div>
+                    <div><h2 className="text-xl font-bold text-slate-900">{lesson.title}</h2>{lesson.source && <p className="mt-1 text-xs font-semibold text-emerald-700">{lesson.source}</p>}</div>
                     {done && <CheckCircle2 className="h-6 w-6 shrink-0 text-emerald-600" />}
                   </div>
-
-                  {lesson.arabic && (
-                    <div dir="rtl" className="mt-5 rounded-2xl bg-emerald-50 p-4 text-right text-2xl leading-loose text-slate-900">
-                      {lesson.arabic}
-                    </div>
-                  )}
+                  {lesson.arabic && <div dir="rtl" className="mt-5 rounded-2xl bg-[#fffdf3] p-5 text-right text-3xl leading-loose text-slate-950" style={{ fontFamily: '"Amiri Quran", "Noto Naskh Arabic", serif' }}>{lesson.arabic}</div>}
                   {lesson.transliteration && <p className="mt-3 text-sm italic text-slate-500">{lesson.transliteration}</p>}
                   <p className="mt-4 text-base leading-7 text-slate-700">{lesson.body}</p>
-
-                  <button
-                    onClick={() =>
-                      explainWithAi(
-                        `lesson-help-${lesson.id}`,
-                        lesson.title,
-                        [lesson.body, lesson.source ? `Source: ${lesson.source}` : '', lesson.transliteration || '']
-                          .filter(Boolean)
-                          .join(' ')
-                      )
-                    }
-                    disabled={aiLoadingKey === `lesson-help-${lesson.id}`}
-                    className="mt-4 rounded-2xl bg-sky-600 px-4 py-3 text-sm font-semibold text-white disabled:opacity-60"
-                  >
+                  <button onClick={() => explainWithAi(`lesson-help-${lesson.id}`, lesson.title, [lesson.body, lesson.source ? `Source: ${lesson.source}` : '', lesson.transliteration || ''].filter(Boolean).join(' '))} disabled={aiLoadingKey === `lesson-help-${lesson.id}`} className="mt-4 rounded-2xl bg-sky-600 px-4 py-3 text-sm font-semibold text-white disabled:opacity-60">
                     {aiLoadingKey === `lesson-help-${lesson.id}` ? 'Zaki is thinking…' : 'Explain this simply'}
                   </button>
-                  {aiHelp[`lesson-help-${lesson.id}`] && (
-                    <div className="mt-4 rounded-2xl border border-sky-100 bg-sky-50 p-4 text-sm leading-6 text-slate-700">
-                      <div className="mb-1 font-bold text-sky-800">Zaki explains</div>
-                      {aiHelp[`lesson-help-${lesson.id}`]}
-                    </div>
-                  )}
-                  {aiErrors[`lesson-help-${lesson.id}`] && (
-                    <div className="mt-3 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">
-                      {aiErrors[`lesson-help-${lesson.id}`]}
-                    </div>
-                  )}
-
+                  {aiHelp[`lesson-help-${lesson.id}`] && <div className="mt-4 rounded-2xl border border-sky-100 bg-sky-50 p-4 text-sm leading-6 text-slate-700"><div className="mb-1 font-bold text-sky-800">Zaki explains</div>{aiHelp[`lesson-help-${lesson.id}`]}</div>}
+                  {aiErrors[`lesson-help-${lesson.id}`] && <div className="mt-3 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">{aiErrors[`lesson-help-${lesson.id}`]}</div>}
                   <div className="mt-5 rounded-2xl bg-slate-50 p-4">
                     <p className="text-sm font-bold text-slate-900">{lesson.quiz.prompt}</p>
                     <div className="mt-3 grid gap-2">
                       {lesson.quiz.options.map((option) => (
-                        <button
-                          key={option}
-                          onClick={() => {
-                            setAnswers((current) => ({ ...current, [lesson.id]: option }));
-                            if (option === lesson.quiz.answer) markComplete(lesson.id);
-                          }}
-                          className={`rounded-xl border px-4 py-2.5 text-left text-sm font-medium ${
-                            chosen === option
-                              ? option === lesson.quiz.answer
-                                ? 'border-emerald-500 bg-emerald-50 text-emerald-900'
-                                : 'border-rose-300 bg-rose-50 text-rose-900'
-                              : 'border-slate-200 bg-white text-slate-700'
-                          }`}
-                        >
-                          {option}
-                        </button>
+                        <button key={option} onClick={() => { setAnswers((current) => ({ ...current, [lesson.id]: option })); if (option === lesson.quiz.answer) markComplete(lesson.id); }} className={`rounded-xl border px-4 py-2.5 text-left text-sm font-medium ${chosen === option ? option === lesson.quiz.answer ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-rose-300 bg-rose-50 text-rose-900' : 'border-slate-200 bg-white text-slate-700'}`}>{option}</button>
                       ))}
                     </div>
-                    {chosen && (
-                      <p className={`mt-3 text-sm font-semibold ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}`}>
-                        {isCorrect ? 'Correct — good job!' : 'Try again.'}
-                      </p>
-                    )}
+                    {chosen && <p className={`mt-3 text-sm font-semibold ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}`}>{isCorrect ? 'Correct — good job!' : 'Try again.'}</p>}
                   </div>
                 </article>
               );
