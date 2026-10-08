@@ -60,10 +60,14 @@ type RankedWord = QuranWord & {
 };
 
 type ExamQuestion = {
+  id: string;
   wordKey: string;
+  category: 'word' | 'context';
   prompt: string;
   options: string[];
   answer: string;
+  verseKey?: string;
+  verseArabic?: string;
 };
 
 const CHILDREN: ChildName[] = ['Salman', 'Siham', 'Suhaib', 'Samir', 'Sudais', 'Mohamed', 'Hamza'];
@@ -319,33 +323,60 @@ function KidsLearn() {
   };
 
   const examQuestions = useMemo<ExamQuestion[]>(() => {
-    return lessonWords.map((word, index) => {
-      if (index % 2 === 0) {
-        const choices = [
-          word.translation,
-          ...lessonWords.filter((item) => item.key !== word.key).map((item) => item.translation),
-          ...repeatedWords.filter((item) => item.key !== word.key).slice(0, 4).map((item) => item.translation),
-        ];
-        return {
-          wordKey: word.key,
-          prompt: `What does ${word.arabic} mean?`,
-          options: cleanOptions(choices, word.translation),
-          answer: word.translation,
-        };
-      }
-      const choices = [
+    const questions: ExamQuestion[] = [];
+
+    for (const word of lessonWords) {
+      const meaningChoices = [
+        word.translation,
+        ...lessonWords.filter((item) => item.key !== word.key).map((item) => item.translation),
+        ...repeatedWords.filter((item) => item.key !== word.key).slice(0, 6).map((item) => item.translation),
+      ];
+      questions.push({
+        id: `meaning-${word.key}`,
+        wordKey: word.key,
+        category: 'word',
+        prompt: `What does ${word.arabic} mean?`,
+        options: cleanOptions(meaningChoices, word.translation),
+        answer: word.translation,
+      });
+
+      const arabicChoices = [
         word.arabic,
         ...lessonWords.filter((item) => item.key !== word.key).map((item) => item.arabic),
-        ...repeatedWords.filter((item) => item.key !== word.key).slice(0, 4).map((item) => item.arabic),
+        ...repeatedWords.filter((item) => item.key !== word.key).slice(0, 6).map((item) => item.arabic),
       ];
-      return {
+      questions.push({
+        id: `arabic-${word.key}`,
         wordKey: word.key,
+        category: 'word',
         prompt: `Which Qur’an word means “${word.translation}”?`,
-        options: cleanOptions(choices, word.arabic),
+        options: cleanOptions(arabicChoices, word.arabic),
         answer: word.arabic,
-      };
-    });
-  }, [lessonWords, repeatedWords]);
+      });
+    }
+
+    for (const word of lessonWords.slice(0, 2)) {
+      const verse = exampleVersesFor(word)[0];
+      if (!verse) continue;
+      const choices = [
+        word.translation,
+        ...lessonWords.filter((item) => item.key !== word.key).map((item) => item.translation),
+        ...repeatedWords.filter((item) => item.key !== word.key).slice(0, 6).map((item) => item.translation),
+      ];
+      questions.push({
+        id: `context-${word.key}-${verse.verse_key}`,
+        wordKey: word.key,
+        category: 'context',
+        prompt: `In this ayah, what does ${word.arabic} mean?`,
+        options: cleanOptions(choices, word.translation),
+        answer: word.translation,
+        verseKey: verse.verse_key,
+        verseArabic: verse.arabic,
+      });
+    }
+
+    return questions.slice(0, 10);
+  }, [lessonWords, repeatedWords, chapter]);
 
   const finishExam = () => {
     if (!child) return;
@@ -353,7 +384,7 @@ function KidsLearn() {
       const nextChild = { ...(current[child] || {}) };
       for (const question of examQuestions) {
         const previous = nextChild[question.wordKey] || { attempts: 0, correct: 0 };
-        const correct = examAnswers[question.wordKey] === question.answer;
+        const correct = examAnswers[question.id] === question.answer;
         nextChild[question.wordKey] = {
           attempts: previous.attempts + 1,
           correct: previous.correct + (correct ? 1 : 0),
@@ -595,23 +626,77 @@ function KidsLearn() {
 
                 {lessonStep > lessonWords.length && !examDone && currentQuestion && (
                   <div>
-                    <div className="mb-2 text-xs font-bold uppercase tracking-wide text-sky-700">Question {examIndex + 1} of {examQuestions.length}</div>
+                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                      <div className="text-xs font-bold uppercase tracking-wide text-sky-700">Question {examIndex + 1} of {examQuestions.length}</div>
+                      <div className="text-xs font-semibold text-slate-500">
+                        {currentQuestion.category === 'context' ? 'Ayah understanding' : 'Target word'}
+                      </div>
+                    </div>
+
+                    {currentQuestion.category === 'context' && currentQuestion.verseArabic && (
+                      <div
+                        dir="rtl"
+                        className="mb-4 rounded-xl border-[5px] border-double border-emerald-800/35 bg-[#fffdf3] px-5 py-5 text-center text-[28px] leading-[2.1] text-slate-950 shadow-inner sm:text-[34px]"
+                        style={{ fontFamily: '"Amiri Quran", "Noto Naskh Arabic", serif' }}
+                      >
+                        {currentQuestion.verseArabic}
+                        {currentQuestion.verseKey && (
+                          <div dir="ltr" className="mt-2 text-xs font-sans font-semibold text-emerald-800">Ayah {currentQuestion.verseKey}</div>
+                        )}
+                      </div>
+                    )}
+
                     <h3 className="text-xl font-bold text-slate-900">{currentQuestion.prompt}</h3>
                     <div className="mt-4 grid gap-2">
                       {currentQuestion.options.map((option) => {
-                        const chosen = examAnswers[currentQuestion.wordKey];
-                        const isArabic = option === lessonWords.find((word) => word.key === currentQuestion.wordKey)?.arabic || lessonWords.some((word) => word.arabic === option);
+                        const chosen = examAnswers[currentQuestion.id];
+                        const answered = Boolean(chosen);
+                        const isCorrectOption = option === currentQuestion.answer;
+                        const isChosenWrong = answered && chosen === option && option !== currentQuestion.answer;
+                        const isArabic =
+                          option === lessonWords.find((word) => word.key === currentQuestion.wordKey)?.arabic ||
+                          lessonWords.some((word) => word.arabic === option);
+
+                        const stateClass = answered
+                          ? isCorrectOption
+                            ? 'border-emerald-500 bg-emerald-50 text-emerald-900'
+                            : isChosenWrong
+                              ? 'border-rose-400 bg-rose-50 text-rose-900'
+                              : 'border-slate-200 bg-white text-slate-500'
+                          : 'border-slate-200 bg-white hover:border-emerald-300';
+
                         return (
                           <button
                             key={option}
-                            onClick={() => setExamAnswers((current) => ({ ...current, [currentQuestion.wordKey]: option }))}
-                            className={`rounded-2xl border px-4 py-3 text-left font-medium ${chosen === option ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 bg-white'}`}
+                            disabled={answered}
+                            onClick={() => setExamAnswers((current) => ({ ...current, [currentQuestion.id]: option }))}
+                            className={`rounded-2xl border px-4 py-3 text-left font-medium transition ${stateClass} disabled:cursor-default`}
                           >
-                            <span dir={isArabic ? 'rtl' : 'ltr'} className={isArabic ? 'text-2xl' : 'text-sm'} style={isArabic ? { fontFamily: '"Amiri Quran", "Noto Naskh Arabic", serif' } : undefined}>{option}</span>
+                            <span
+                              dir={isArabic ? 'rtl' : 'ltr'}
+                              className={isArabic ? 'text-2xl' : 'text-sm'}
+                              style={isArabic ? { fontFamily: '"Amiri Quran", "Noto Naskh Arabic", serif' } : undefined}
+                            >
+                              {option}
+                            </span>
                           </button>
                         );
                       })}
                     </div>
+
+                    {examAnswers[currentQuestion.id] && (
+                      <div
+                        className={`mt-4 rounded-2xl p-4 text-sm font-semibold ${
+                          examAnswers[currentQuestion.id] === currentQuestion.answer
+                            ? 'bg-emerald-50 text-emerald-800'
+                            : 'bg-rose-50 text-rose-800'
+                        }`}
+                      >
+                        {examAnswers[currentQuestion.id] === currentQuestion.answer
+                          ? 'Correct ✓'
+                          : `Wrong — the correct answer is ${currentQuestion.answer}.`}
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -620,7 +705,7 @@ function KidsLearn() {
                     <CheckCircle2 className="h-8 w-8 text-emerald-600" />
                     <h3 className="mt-2 text-xl font-bold text-slate-900">Lesson complete</h3>
                     <p className="mt-1 text-sm leading-6 text-slate-700">
-                      You got {examQuestions.filter((question) => examAnswers[question.wordKey] === question.answer).length} of {examQuestions.length} correct.
+                      You got {examQuestions.filter((question) => examAnswers[question.id] === question.answer).length} of {examQuestions.length} correct.
                       Words you miss will come back for review in future lessons.
                     </p>
                     <button
@@ -656,16 +741,16 @@ function KidsLearn() {
                         onClick={() => setLessonStep((value) => value + 1)}
                         className="flex items-center gap-2 rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white"
                       >
-                        {lessonStep === lessonWords.length ? 'Start exam' : 'Next'} <ArrowRight className="h-4 w-4" />
+                        {lessonStep === lessonWords.length ? 'Start 10-question exam' : 'Next'} <ArrowRight className="h-4 w-4" />
                       </button>
                     ) : (
                       <button
                         onClick={() => {
-                          if (!examAnswers[currentQuestion.wordKey]) return;
+                          if (!examAnswers[currentQuestion.id]) return;
                           if (examIndex < examQuestions.length - 1) setExamIndex((value) => value + 1);
                           else finishExam();
                         }}
-                        disabled={!examAnswers[currentQuestion.wordKey]}
+                        disabled={!examAnswers[currentQuestion.id]}
                         className="flex items-center gap-2 rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white disabled:opacity-40"
                       >
                         {examIndex === examQuestions.length - 1 ? 'Finish exam' : 'Next question'} <ArrowRight className="h-4 w-4" />
