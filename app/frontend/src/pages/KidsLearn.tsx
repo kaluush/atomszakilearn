@@ -186,6 +186,7 @@ function KidsLearn() {
   const [quranLoading, setQuranLoading] = useState(false);
   const [quranError, setQuranError] = useState('');
   const [lessonNumber, setLessonNumber] = useState(1);
+  const [activeLessonKeys, setActiveLessonKeys] = useState<string[]>([]);
   const [lessonStep, setLessonStep] = useState(0);
   const [examIndex, setExamIndex] = useState(0);
   const [examAnswers, setExamAnswers] = useState<Record<string, string>>({});
@@ -218,6 +219,7 @@ function KidsLearn() {
     setQuranError('');
     setChapter(null);
     setLessonNumber(1);
+    setActiveLessonKeys([]);
     resetLesson();
     try {
       const start = Math.min(chapterStart, chapterEnd);
@@ -269,7 +271,21 @@ function KidsLearn() {
     });
   }, [repeatedWords, childWordProgress]);
 
-  const lessonWords = useMemo(() => rankedWords.slice(0, 4), [rankedWords]);
+  useEffect(() => {
+    if (chapter && rankedWords.length > 0 && activeLessonKeys.length === 0) {
+      setActiveLessonKeys(rankedWords.slice(0, 4).map((word) => word.key));
+    }
+  }, [chapter, rankedWords, activeLessonKeys.length]);
+
+  const lessonWords = useMemo(
+    () =>
+      activeLessonKeys.length > 0
+        ? activeLessonKeys
+            .map((key) => repeatedWords.find((word) => word.key === key))
+            .filter((word): word is RankedWord => Boolean(word))
+        : rankedWords.slice(0, 4),
+    [activeLessonKeys, repeatedWords, rankedWords]
+  );
 
   const reviewWords = useMemo(
     () =>
@@ -608,7 +624,11 @@ function KidsLearn() {
                       Words you miss will come back for review in future lessons.
                     </p>
                     <button
-                      onClick={() => { setLessonNumber((value) => value + 1); resetLesson(); }}
+                      onClick={() => {
+                        setLessonNumber((value) => value + 1);
+                        setActiveLessonKeys(rankedWords.slice(0, 4).map((word) => word.key));
+                        resetLesson();
+                      }}
                       className="mt-4 rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white"
                     >
                       Next lesson
