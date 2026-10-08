@@ -100,11 +100,7 @@ async def quran_status():
     return {"configured": configured, "environment": _environment(), "translation_resource_id": 131}
 
 
-@router.get("/chapter/{chapter_number}")
-async def quran_chapter(chapter_number: int):
-    if chapter_number < 1 or chapter_number > 114:
-        raise HTTPException(status_code=400, detail="Chapter number must be between 1 and 114.")
-
+async def _fetch_chapter(chapter_number: int) -> list[dict[str, Any]]:
     all_verses: list[dict[str, Any]] = []
     page = 1
 
@@ -128,7 +124,7 @@ async def quran_chapter(chapter_number: int):
             break
         page = int(next_page)
 
-    verses = []
+    verses: list[dict[str, Any]] = []
     for verse in all_verses:
         translations = verse.get("translations") or []
         translation = _plain_text(translations[0].get("text")) if translations else ""
@@ -146,6 +142,7 @@ async def quran_chapter(chapter_number: int):
             )
         verses.append(
             {
+                "chapter_number": chapter_number,
                 "verse_key": verse.get("verse_key"),
                 "verse_number": verse.get("verse_number"),
                 "arabic": verse.get("text_uthmani") or "",
@@ -153,9 +150,41 @@ async def quran_chapter(chapter_number: int):
                 "words": words,
             }
         )
+    return verses
 
+
+@router.get("/chapter/{chapter_number}")
+async def quran_chapter(chapter_number: int):
+    if chapter_number < 1 or chapter_number > 114:
+        raise HTTPException(status_code=400, detail="Chapter number must be between 1 and 114.")
+
+    verses = await _fetch_chapter(chapter_number)
     return {
         "chapter_number": chapter_number,
+        "chapter_start": chapter_number,
+        "chapter_end": chapter_number,
+        "translation": "Dr. Mustafa Khattab, The Clear Quran",
+        "source": "Quran Foundation Content API",
+        "verses": verses,
+    }
+
+
+@router.get("/range/{chapter_start}/{chapter_end}")
+async def quran_range(chapter_start: int, chapter_end: int):
+    if chapter_start < 1 or chapter_start > 114 or chapter_end < 1 or chapter_end > 114:
+        raise HTTPException(status_code=400, detail="Surah numbers must be between 1 and 114.")
+    if chapter_start > chapter_end:
+        raise HTTPException(status_code=400, detail="The first Surah must come before the last Surah.")
+    if chapter_end - chapter_start > 9:
+        raise HTTPException(status_code=400, detail="Choose at most 10 Surahs at a time for this family version.")
+
+    verses: list[dict[str, Any]] = []
+    for chapter_number in range(chapter_start, chapter_end + 1):
+        verses.extend(await _fetch_chapter(chapter_number))
+
+    return {
+        "chapter_start": chapter_start,
+        "chapter_end": chapter_end,
         "translation": "Dr. Mustafa Khattab, The Clear Quran",
         "source": "Quran Foundation Content API",
         "verses": verses,
