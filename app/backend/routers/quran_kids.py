@@ -9,6 +9,101 @@ from fastapi import APIRouter, HTTPException
 
 router = APIRouter(prefix="/api/kids/quran", tags=["kids-quran"])
 
+UMMAH_API_BASE = "https://ummahapi.com/api"
+
+
+def _unwrap(payload: dict[str, Any]) -> dict[str, Any]:
+    data = payload.get("data")
+    return data if isinstance(data, dict) else payload
+
+
+async def _fetch_chapter_ummah(chapter_number: int) -> list[dict[str, Any]]:
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        surah_response, words_response = await __import__("asyncio").gather(
+            client.get(
+                f"{UMMAH_API_BASE}/quran/surah/{chapter_number}",
+                params={"script": "uthmani", "translation": "sahih_international"},
+            ),
+            client.get(f"{UMMAH_API_BASE}/quran/words/{chapter_number}"),
+        )
+
+    if surah_response.status_code >= 400 or words_response.status_code >= 400:
+        raise HTTPException(status_code=502, detail="UmmahAPI is temporarily unavailable.")
+
+    surah_root = _unwrap(surah_response.json())
+    word_root = _unwrap(words_response.json())
+
+    raw_verses = surah_root.get("ayahs") or surah_root.get("verses") or []
+    raw_word_verses = word_root.get("verses") or []
+
+    words_by_ayah: dict[int, list[dict[str, str]]] = {}
+    for word_verse in raw_word_verses:
+        ayah_number = word_verse.get("ayah") or word_verse.get("ayah_number") or word_verse.get("verse")
+        try:
+            ayah_number = int(ayah_number)
+        except (TypeError, ValueError):
+            continue
+
+        parsed_words: list[dict[str, str]] = []
+        for word in word_verse.get("words") or []:
+            if word.get("type") not in (None, "word"):
+                continue
+            arabic = str(word.get("arabic") or word.get("text") or "").strip()
+            if not arabic:
+                continue
+            parsed_words.append(
+                {
+                    "arabic": arabic,
+                    "simple_arabic": re.sub(r"[\u064B-\u065F\u0670\u06D6-\u06ED]", "", arabic),
+                    "translation": str(word.get("translation") or word.get("meaning") or "").strip(),
+                    "transliteration": str(word.get("transliteration") or "").strip(),
+                }
+            )
+        words_by_ayah[ayah_number] = parsed_words
+
+    verses: list[dict[str, Any]] = []
+    for index, verse in enumerate(raw_verses, start=1):
+        number = verse.get("ayah") or verse.get("numberInSurah") or verse.get("verse_number") or verse.get("number") or index
+        try:
+            number = int(number)
+        except (TypeError, ValueError):
+            number = index
+
+        arabic = str(
+            verse.get("arabic")
+            or verse.get("text")
+            or verse.get("text_uthmani")
+            or ""
+        ).strip()
+        translation = verse.get("translation")
+        if isinstance(translation, dict):
+            translation = translation.get("text") or translation.get("english") or ""
+        if not translation:
+            translations = verse.get("translations")
+            if isinstance(translations, dict):
+                translation = translations.get("sahih_international") or translations.get("en") or ""
+            elif isinstance(translations, list) and translations:
+                first = translations[0]
+                translation = first.get("text", "") if isinstance(first, dict) else str(first)
+
+        words = words_by_ayah.get(number) or _tokenize_arabic(arabic)
+        verses.append(
+            {
+                "chapter_number": chapter_number,
+                "verse_key": str(verse.get("reference") or f"{chapter_number}:{number}"),
+                "verse_number": number,
+                "arabic": arabic,
+                "translation": _plain_text(str(translation or "")),
+                "words": words,
+            }
+        )
+
+    if not verses:
+        raise HTTPException(status_code=502, detail="UmmahAPI returned incomplete Quran data.")
+
+    return verses
+
+
 _TOKEN_CACHE: dict[str, Any] = {"token": None, "expires_at": 0.0}
 
 
@@ -96,8 +191,15 @@ def _plain_text(value: str | None) -> str:
 
 @router.get("/status")
 async def quran_status():
-    configured = bool(os.getenv("QF_CLIENT_ID", "").strip() and os.getenv("QF_CLIENT_SECRET", "").strip())
-    return {"configured": configured, "environment": _environment(), "translation_resource_id": 131}
+    qf_configured = bool(os.getenv("QF_CLIENT_ID", "").strip() and os.getenv("QF_CLIENT_SECRET", "").strip())
+    return {
+        "configured": True,
+        "primary": "UmmahAPI",
+        "primary_requires_key": False,
+        "quran_foundation_configured": qf_configured,
+        "quran_foundation_environment": _environment(),
+        "translation": "Saheeh International",
+    }
 
 
 def _tokenize_arabic(text: str) -> list[dict[str, str]]:
@@ -148,37 +250,28 @@ async def _fetch_chapter_fallback(chapter_number: int) -> list[dict[str, Any]]:
     return verses
 
 
-async def _fetch_chapter(chapter_number: int) -> tuple[list[dict[str, Any]], str, str]:
-    configured = bool(os.getenv("QF_CLIENT_ID", "").strip() and os.getenv("QF_CLIENT_SECRET", "").strip())
-    if not configured:
-        verses = await _fetch_chapter_fallback(chapter_number)
-        return verses, "Saheeh International", "Al Quran Cloud fallback"
-
+async def _fetch_chapter_quran_foundation(chapter_number: int) -> list[dict[str, Any]]:
     all_verses: list[dict[str, Any]] = []
     page = 1
-    try:
-        while page <= 20:
-            payload = await _content_get(
-                f"/verses/by_chapter/{chapter_number}",
-                {
-                    "language": "en",
-                    "words": "true",
-                    "translations": "131",
-                    "fields": "text_uthmani",
-                    "word_fields": "text_uthmani,text_imlaei",
-                    "page": page,
-                    "per_page": 50,
-                },
-            )
-            all_verses.extend(payload.get("verses", []))
-            pagination = payload.get("pagination") or {}
-            next_page = pagination.get("next_page")
-            if not next_page:
-                break
-            page = int(next_page)
-    except HTTPException:
-        verses = await _fetch_chapter_fallback(chapter_number)
-        return verses, "Saheeh International", "Al Quran Cloud fallback"
+    while page <= 20:
+        payload = await _content_get(
+            f"/verses/by_chapter/{chapter_number}",
+            {
+                "language": "en",
+                "words": "true",
+                "translations": "131",
+                "fields": "text_uthmani",
+                "word_fields": "text_uthmani,text_imlaei",
+                "page": page,
+                "per_page": 50,
+            },
+        )
+        all_verses.extend(payload.get("verses", []))
+        pagination = payload.get("pagination") or {}
+        next_page = pagination.get("next_page")
+        if not next_page:
+            break
+        page = int(next_page)
 
     verses: list[dict[str, Any]] = []
     for verse in all_verses:
@@ -206,7 +299,31 @@ async def _fetch_chapter(chapter_number: int) -> tuple[list[dict[str, Any]], str
                 "words": words,
             }
         )
-    return verses, "Dr. Mustafa Khattab, The Clear Quran", "Quran Foundation Content API"
+    if not verses:
+        raise HTTPException(status_code=502, detail="Quran Foundation returned incomplete Quran data.")
+    return verses
+
+
+async def _fetch_chapter(chapter_number: int) -> tuple[list[dict[str, Any]], str, str]:
+    # Primary: UmmahAPI. It is keyless and includes full-Quran word-by-word meanings.
+    try:
+        verses = await _fetch_chapter_ummah(chapter_number)
+        return verses, "Saheeh International", "UmmahAPI"
+    except Exception:
+        pass
+
+    # Secondary: Quran Foundation, whenever its credentials are available.
+    configured = bool(os.getenv("QF_CLIENT_ID", "").strip() and os.getenv("QF_CLIENT_SECRET", "").strip())
+    if configured:
+        try:
+            verses = await _fetch_chapter_quran_foundation(chapter_number)
+            return verses, "Dr. Mustafa Khattab, The Clear Quran", "Quran Foundation Content API"
+        except Exception:
+            pass
+
+    # Last-resort continuity source: full Arabic + verse translation, but no word glosses.
+    verses = await _fetch_chapter_fallback(chapter_number)
+    return verses, "Saheeh International", "Al Quran Cloud fallback"
 
 
 @router.get("/chapter/{chapter_number}")
@@ -221,7 +338,7 @@ async def quran_chapter(chapter_number: int):
         "chapter_end": chapter_number,
         "translation": translation,
         "source": source,
-        "word_meanings_available": source == "Quran Foundation Content API",
+        "word_meanings_available": source in {"UmmahAPI", "Quran Foundation Content API"},
         "verses": verses,
     }
 
@@ -244,7 +361,7 @@ async def quran_range(chapter_start: int, chapter_end: int):
         verses.extend(chapter_verses)
         translation = chapter_translation
         source = chapter_source
-        if chapter_source != "Quran Foundation Content API":
+        if chapter_source not in {"UmmahAPI", "Quran Foundation Content API"}:
             word_meanings_available = False
 
     return {
