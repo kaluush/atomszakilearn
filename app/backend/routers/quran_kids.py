@@ -1,0 +1,162 @@
+import html
+import os
+import re
+import time
+from typing import Any
+
+import httpx
+from fastapi import APIRouter, HTTPException
+
+router = APIRouter(prefix="/api/kids/quran", tags=["kids-quran"])
+
+_TOKEN_CACHE: dict[str, Any] = {"token": None, "expires_at": 0.0}
+
+
+def _environment() -> str:
+    value = os.getenv("QF_ENV", "prelive").strip().lower()
+    return value if value in {"prelive", "production"} else "prelive"
+
+
+def _endpoints() -> tuple[str, str]:
+    if _environment() == "production":
+        return "https://oauth2.quran.foundation", "https://apis.quran.foundation"
+    return "https://prelive-oauth2.quran.foundation", "https://apis-prelive.quran.foundation"
+
+
+def _credentials() -> tuple[str, str]:
+    client_id = os.getenv("QF_CLIENT_ID", "").strip()
+    client_secret = os.getenv("QF_CLIENT_SECRET", "").strip()
+    if not client_id or not client_secret:
+        raise HTTPException(
+            status_code=503,
+            detail="Quran Foundation API is not connected yet. Add QF_CLIENT_ID and QF_CLIENT_SECRET on the server.",
+        )
+    return client_id, client_secret
+
+
+async def _access_token(force_refresh: bool = False) -> str:
+    now = time.time()
+    if not force_refresh and _TOKEN_CACHE["token"] and now < _TOKEN_CACHE["expires_at"]:
+        return str(_TOKEN_CACHE["token"])
+
+    client_id, client_secret = _credentials()
+    auth_base, _ = _endpoints()
+
+    async with httpx.AsyncClient(timeout=20.0) as client:
+        response = await client.post(
+            f"{auth_base}/oauth2/token",
+            auth=httpx.BasicAuth(client_id, client_secret),
+            headers={"Content-Type": "application/x-www-form-urlencoded"},
+            data={"grant_type": "client_credentials", "scope": "content"},
+        )
+
+    if response.status_code >= 400:
+        raise HTTPException(status_code=502, detail="Unable to authenticate with Quran Foundation.")
+
+    payload = response.json()
+    token = payload.get("access_token")
+    if not token:
+        raise HTTPException(status_code=502, detail="Quran Foundation did not return an access token.")
+
+    expires_in = int(payload.get("expires_in", 3600))
+    _TOKEN_CACHE["token"] = token
+    _TOKEN_CACHE["expires_at"] = now + max(60, expires_in - 60)
+    return str(token)
+
+
+async def _content_get(path: str, params: dict[str, Any]) -> dict[str, Any]:
+    client_id, _ = _credentials()
+    _, api_base = _endpoints()
+
+    for attempt in range(2):
+        token = await _access_token(force_refresh=attempt == 1)
+        async with httpx.AsyncClient(timeout=25.0) as client:
+            response = await client.get(
+                f"{api_base}/content/api/v4{path}",
+                params=params,
+                headers={"x-auth-token": token, "x-client-id": client_id},
+            )
+        if response.status_code == 401 and attempt == 0:
+            continue
+        if response.status_code >= 400:
+            raise HTTPException(
+                status_code=502,
+                detail=f"Quran Foundation request failed with status {response.status_code}.",
+            )
+        return response.json()
+
+    raise HTTPException(status_code=502, detail="Unable to reach Quran Foundation.")
+
+
+def _plain_text(value: str | None) -> str:
+    if not value:
+        return ""
+    return html.unescape(re.sub(r"<[^>]+>", "", value)).strip()
+
+
+@router.get("/status")
+async def quran_status():
+    configured = bool(os.getenv("QF_CLIENT_ID", "").strip() and os.getenv("QF_CLIENT_SECRET", "").strip())
+    return {"configured": configured, "environment": _environment(), "translation_resource_id": 131}
+
+
+@router.get("/chapter/{chapter_number}")
+async def quran_chapter(chapter_number: int):
+    if chapter_number < 1 or chapter_number > 114:
+        raise HTTPException(status_code=400, detail="Chapter number must be between 1 and 114.")
+
+    all_verses: list[dict[str, Any]] = []
+    page = 1
+
+    while page <= 20:
+        payload = await _content_get(
+            f"/verses/by_chapter/{chapter_number}",
+            {
+                "language": "en",
+                "words": "true",
+                "translations": "131",
+                "fields": "text_uthmani",
+                "word_fields": "text_uthmani,text_imlaei",
+                "page": page,
+                "per_page": 50,
+            },
+        )
+        all_verses.extend(payload.get("verses", []))
+        pagination = payload.get("pagination") or {}
+        next_page = pagination.get("next_page")
+        if not next_page:
+            break
+        page = int(next_page)
+
+    verses = []
+    for verse in all_verses:
+        translations = verse.get("translations") or []
+        translation = _plain_text(translations[0].get("text")) if translations else ""
+        words = []
+        for word in verse.get("words") or []:
+            if word.get("char_type_name") != "word":
+                continue
+            words.append(
+                {
+                    "arabic": word.get("text_uthmani") or word.get("text_imlaei") or "",
+                    "simple_arabic": word.get("text_imlaei") or word.get("text_uthmani") or "",
+                    "translation": ((word.get("translation") or {}).get("text") or "").strip(),
+                    "transliteration": ((word.get("transliteration") or {}).get("text") or "").strip(),
+                }
+            )
+        verses.append(
+            {
+                "verse_key": verse.get("verse_key"),
+                "verse_number": verse.get("verse_number"),
+                "arabic": verse.get("text_uthmani") or "",
+                "translation": translation,
+                "words": words,
+            }
+        )
+
+    return {
+        "chapter_number": chapter_number,
+        "translation": "Dr. Mustafa Khattab, The Clear Quran",
+        "source": "Quran Foundation Content API",
+        "verses": verses,
+    }
