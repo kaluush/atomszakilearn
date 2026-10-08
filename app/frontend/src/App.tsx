@@ -30,9 +30,12 @@ import KidsLearn from './pages/KidsLearn';
 
 const queryClient = new QueryClient();
 
+const RootEntry = () =>
+  new URLSearchParams(window.location.search).get('kids') === '1' ? <KidsLearn /> : <Index />;
+
 const AppRoutes = () => (
   <Routes>
-    <Route path="/" element={<Index />} />
+    <Route path="/" element={<RootEntry />} />
     <Route path="/kids" element={<KidsLearn />} />
     <Route path="/teacher" element={<Teacher />} />
     <Route path="/teacher/homework" element={<TeacherHomework />} />
