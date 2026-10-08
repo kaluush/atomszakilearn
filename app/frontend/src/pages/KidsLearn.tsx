@@ -467,7 +467,7 @@ function KidsLearn() {
                 </button>
               </div>
               <p className="mt-3 text-xs leading-5 text-slate-500">
-                Choose up to 10 Surahs at a time. ZakiLearn uses Quran Foundation when available and automatically falls back to a no-key Qur’an source so learning can continue.
+                Choose up to 10 Surahs at a time. ZakiLearn now uses UmmahAPI for full-Qur’an word-by-word learning. Quran Foundation remains an optional backup if its credentials become available later.
               </p>
               {quranError && (
                 <div className="mt-4 rounded-2xl bg-amber-50 p-4 text-sm leading-6 text-amber-900">{quranError}</div>
