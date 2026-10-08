@@ -50,6 +50,7 @@ type QuranChapter = {
   chapter_end: number;
   translation: string;
   source: string;
+  word_meanings_available?: boolean;
   verses: QuranVerse[];
 };
 
@@ -466,7 +467,7 @@ function KidsLearn() {
                 </button>
               </div>
               <p className="mt-3 text-xs leading-5 text-slate-500">
-                Qur’an text and translation come from Quran Foundation. Choose up to 10 Surahs at a time. In their pre-live environment, only Surah 1 and 2 are available.
+                Choose up to 10 Surahs at a time. ZakiLearn uses Quran Foundation when available and automatically falls back to a no-key Qur’an source so learning can continue.
               </p>
               {quranError && (
                 <div className="mt-4 rounded-2xl bg-amber-50 p-4 text-sm leading-6 text-amber-900">{quranError}</div>
@@ -481,7 +482,10 @@ function KidsLearn() {
                       <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Most repeated</p>
                       <h2 className="text-xl font-bold text-slate-900">Words to learn first</h2>
                     </div>
-                    <p className="text-xs text-slate-500">{chapter.translation}</p>
+                    <div className="text-right text-xs text-slate-500">
+                      <div>{chapter.translation}</div>
+                      <div>{chapter.source}</div>
+                    </div>
                   </div>
 
                   {repeatedWords.length === 0 ? (
@@ -499,7 +503,9 @@ function KidsLearn() {
                           }`}
                         >
                           <div dir="rtl" className="text-2xl font-semibold text-slate-900">{word.arabic}</div>
-                          <div className="mt-2 text-sm font-medium text-slate-700">{word.translation || 'Meaning unavailable'}</div>
+                          <div className="mt-2 text-sm font-medium text-slate-700">
+                            {word.translation || (chapter.word_meanings_available ? 'Meaning unavailable' : 'Tap to learn in context')}
+                          </div>
                           {word.transliteration && <div className="mt-1 text-xs text-slate-500">{word.transliteration}</div>}
                           <div className="mt-2 text-xs font-semibold text-emerald-700">{word.count} times</div>
                         </button>
