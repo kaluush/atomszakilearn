@@ -100,29 +100,85 @@ async def quran_status():
     return {"configured": configured, "environment": _environment(), "translation_resource_id": 131}
 
 
-async def _fetch_chapter(chapter_number: int) -> list[dict[str, Any]]:
+def _tokenize_arabic(text: str) -> list[dict[str, str]]:
+    cleaned = re.sub(r"[۞۩﴿﴾٠-٩0-9]", " ", text or "")
+    pieces = [part.strip("،؛؟.,:!()[]{}") for part in cleaned.split()]
+    return [
+        {
+            "arabic": part,
+            "simple_arabic": re.sub(r"[\u064B-\u065F\u0670\u06D6-\u06ED]", "", part),
+            "translation": "",
+            "transliteration": "",
+        }
+        for part in pieces
+        if part
+    ]
+
+
+async def _fetch_chapter_fallback(chapter_number: int) -> list[dict[str, Any]]:
+    url = f"https://api.alquran.cloud/v1/surah/{chapter_number}/editions/quran-uthmani,en.sahih"
+    async with httpx.AsyncClient(timeout=25.0) as client:
+        response = await client.get(url)
+    if response.status_code >= 400:
+        raise HTTPException(status_code=502, detail="Fallback Quran source is temporarily unavailable.")
+
+    payload = response.json()
+    editions = payload.get("data") or []
+    if len(editions) < 2:
+        raise HTTPException(status_code=502, detail="Fallback Quran source returned incomplete data.")
+
+    arabic = next((item for item in editions if (item.get("edition") or {}).get("identifier") == "quran-uthmani"), editions[0])
+    english = next((item for item in editions if (item.get("edition") or {}).get("identifier") == "en.sahih"), editions[-1])
+    english_by_number = {ayah.get("numberInSurah"): ayah.get("text", "") for ayah in english.get("ayahs", [])}
+
+    verses: list[dict[str, Any]] = []
+    for ayah in arabic.get("ayahs", []):
+        number = ayah.get("numberInSurah")
+        text = ayah.get("text", "")
+        verses.append(
+            {
+                "chapter_number": chapter_number,
+                "verse_key": f"{chapter_number}:{number}",
+                "verse_number": number,
+                "arabic": text,
+                "translation": english_by_number.get(number, ""),
+                "words": _tokenize_arabic(text),
+            }
+        )
+    return verses
+
+
+async def _fetch_chapter(chapter_number: int) -> tuple[list[dict[str, Any]], str, str]:
+    configured = bool(os.getenv("QF_CLIENT_ID", "").strip() and os.getenv("QF_CLIENT_SECRET", "").strip())
+    if not configured:
+        verses = await _fetch_chapter_fallback(chapter_number)
+        return verses, "Saheeh International", "Al Quran Cloud fallback"
+
     all_verses: list[dict[str, Any]] = []
     page = 1
-
-    while page <= 20:
-        payload = await _content_get(
-            f"/verses/by_chapter/{chapter_number}",
-            {
-                "language": "en",
-                "words": "true",
-                "translations": "131",
-                "fields": "text_uthmani",
-                "word_fields": "text_uthmani,text_imlaei",
-                "page": page,
-                "per_page": 50,
-            },
-        )
-        all_verses.extend(payload.get("verses", []))
-        pagination = payload.get("pagination") or {}
-        next_page = pagination.get("next_page")
-        if not next_page:
-            break
-        page = int(next_page)
+    try:
+        while page <= 20:
+            payload = await _content_get(
+                f"/verses/by_chapter/{chapter_number}",
+                {
+                    "language": "en",
+                    "words": "true",
+                    "translations": "131",
+                    "fields": "text_uthmani",
+                    "word_fields": "text_uthmani,text_imlaei",
+                    "page": page,
+                    "per_page": 50,
+                },
+            )
+            all_verses.extend(payload.get("verses", []))
+            pagination = payload.get("pagination") or {}
+            next_page = pagination.get("next_page")
+            if not next_page:
+                break
+            page = int(next_page)
+    except HTTPException:
+        verses = await _fetch_chapter_fallback(chapter_number)
+        return verses, "Saheeh International", "Al Quran Cloud fallback"
 
     verses: list[dict[str, Any]] = []
     for verse in all_verses:
@@ -150,7 +206,7 @@ async def _fetch_chapter(chapter_number: int) -> list[dict[str, Any]]:
                 "words": words,
             }
         )
-    return verses
+    return verses, "Dr. Mustafa Khattab, The Clear Quran", "Quran Foundation Content API"
 
 
 @router.get("/chapter/{chapter_number}")
@@ -158,13 +214,14 @@ async def quran_chapter(chapter_number: int):
     if chapter_number < 1 or chapter_number > 114:
         raise HTTPException(status_code=400, detail="Chapter number must be between 1 and 114.")
 
-    verses = await _fetch_chapter(chapter_number)
+    verses, translation, source = await _fetch_chapter(chapter_number)
     return {
         "chapter_number": chapter_number,
         "chapter_start": chapter_number,
         "chapter_end": chapter_number,
-        "translation": "Dr. Mustafa Khattab, The Clear Quran",
-        "source": "Quran Foundation Content API",
+        "translation": translation,
+        "source": source,
+        "word_meanings_available": source == "Quran Foundation Content API",
         "verses": verses,
     }
 
@@ -179,13 +236,22 @@ async def quran_range(chapter_start: int, chapter_end: int):
         raise HTTPException(status_code=400, detail="Choose at most 10 Surahs at a time for this family version.")
 
     verses: list[dict[str, Any]] = []
+    translation = ""
+    source = ""
+    word_meanings_available = True
     for chapter_number in range(chapter_start, chapter_end + 1):
-        verses.extend(await _fetch_chapter(chapter_number))
+        chapter_verses, chapter_translation, chapter_source = await _fetch_chapter(chapter_number)
+        verses.extend(chapter_verses)
+        translation = chapter_translation
+        source = chapter_source
+        if chapter_source != "Quran Foundation Content API":
+            word_meanings_available = False
 
     return {
         "chapter_start": chapter_start,
         "chapter_end": chapter_end,
-        "translation": "Dr. Mustafa Khattab, The Clear Quran",
-        "source": "Quran Foundation Content API",
+        "translation": translation,
+        "source": source,
+        "word_meanings_available": word_meanings_available,
         "verses": verses,
     }
