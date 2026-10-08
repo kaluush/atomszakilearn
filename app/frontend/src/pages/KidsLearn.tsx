@@ -207,6 +207,9 @@ function KidsLearn() {
   const [quranLoading, setQuranLoading] = useState(false);
   const [quranError, setQuranError] = useState('');
   const [selectedWord, setSelectedWord] = useState<string | null>(null);
+  const [aiLoadingKey, setAiLoadingKey] = useState<string | null>(null);
+  const [aiHelp, setAiHelp] = useState<Record<string, string>>({});
+  const [aiErrors, setAiErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     localStorage.setItem('zakilearn-kids-progress-v1', JSON.stringify(progress));
@@ -283,6 +286,36 @@ function KidsLearn() {
     if (!selected) return [];
     return chapter.verses.filter((verse) => selected.verseKeys.includes(verse.verse_key));
   }, [chapter, repeatedWords, selectedWord]);
+
+  const explainWithAi = async (key: string, title: string, sourceText: string) => {
+    if (!child || !area) return;
+    setAiLoadingKey(key);
+    setAiErrors((current) => ({ ...current, [key]: '' }));
+    try {
+      const response = await fetch('/api/kids/ai/explain', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          child,
+          area,
+          title,
+          source_text: sourceText,
+        }),
+      });
+      const payload = await response.json();
+      if (!response.ok) {
+        throw new Error(payload?.detail || 'Zaki could not explain this lesson right now.');
+      }
+      setAiHelp((current) => ({ ...current, [key]: payload.explanation }));
+    } catch (error) {
+      setAiErrors((current) => ({
+        ...current,
+        [key]: error instanceof Error ? error.message : 'Zaki could not explain this lesson right now.',
+      }));
+    } finally {
+      setAiLoadingKey(null);
+    }
+  };
 
   const quranQuiz = useMemo(() => {
     if (repeatedWords.length < 3) return null;
@@ -466,6 +499,34 @@ function KidsLearn() {
                         </div>
                       ))}
                     </div>
+                    <button
+                      onClick={() =>
+                        explainWithAi(
+                          `quran-help-${chapter.chapter_number}-${selectedWord}`,
+                          `Qur’an word: ${selectedWord}`,
+                          matchingVerses
+                            .map((verse) => `Ayah ${verse.verse_key}: ${verse.translation}`)
+                            .join(' ')
+                        )
+                      }
+                      disabled={aiLoadingKey === `quran-help-${chapter.chapter_number}-${selectedWord}`}
+                      className="mt-4 rounded-2xl bg-sky-600 px-4 py-3 text-sm font-semibold text-white disabled:opacity-60"
+                    >
+                      {aiLoadingKey === `quran-help-${chapter.chapter_number}-${selectedWord}`
+                        ? 'Zaki is thinking…'
+                        : 'Explain this simply'}
+                    </button>
+                    {aiHelp[`quran-help-${chapter.chapter_number}-${selectedWord}`] && (
+                      <div className="mt-4 rounded-2xl border border-sky-100 bg-sky-50 p-4 text-sm leading-6 text-slate-700">
+                        <div className="mb-1 font-bold text-sky-800">Zaki explains</div>
+                        {aiHelp[`quran-help-${chapter.chapter_number}-${selectedWord}`]}
+                      </div>
+                    )}
+                    {aiErrors[`quran-help-${chapter.chapter_number}-${selectedWord}`] && (
+                      <div className="mt-3 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">
+                        {aiErrors[`quran-help-${chapter.chapter_number}-${selectedWord}`]}
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -529,6 +590,33 @@ function KidsLearn() {
                   )}
                   {lesson.transliteration && <p className="mt-3 text-sm italic text-slate-500">{lesson.transliteration}</p>}
                   <p className="mt-4 text-base leading-7 text-slate-700">{lesson.body}</p>
+
+                  <button
+                    onClick={() =>
+                      explainWithAi(
+                        `lesson-help-${lesson.id}`,
+                        lesson.title,
+                        [lesson.body, lesson.source ? `Source: ${lesson.source}` : '', lesson.transliteration || '']
+                          .filter(Boolean)
+                          .join(' ')
+                      )
+                    }
+                    disabled={aiLoadingKey === `lesson-help-${lesson.id}`}
+                    className="mt-4 rounded-2xl bg-sky-600 px-4 py-3 text-sm font-semibold text-white disabled:opacity-60"
+                  >
+                    {aiLoadingKey === `lesson-help-${lesson.id}` ? 'Zaki is thinking…' : 'Explain this simply'}
+                  </button>
+                  {aiHelp[`lesson-help-${lesson.id}`] && (
+                    <div className="mt-4 rounded-2xl border border-sky-100 bg-sky-50 p-4 text-sm leading-6 text-slate-700">
+                      <div className="mb-1 font-bold text-sky-800">Zaki explains</div>
+                      {aiHelp[`lesson-help-${lesson.id}`]}
+                    </div>
+                  )}
+                  {aiErrors[`lesson-help-${lesson.id}`] && (
+                    <div className="mt-3 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">
+                      {aiErrors[`lesson-help-${lesson.id}`]}
+                    </div>
+                  )}
 
                   <div className="mt-5 rounded-2xl bg-slate-50 p-4">
                     <p className="text-sm font-bold text-slate-900">{lesson.quiz.prompt}</p>
