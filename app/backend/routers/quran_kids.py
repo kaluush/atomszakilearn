@@ -1,3 +1,4 @@
+import asyncio
 import html
 import os
 import re
@@ -51,12 +52,18 @@ async def _fetch_chapter_ummah(chapter_number: int) -> list[dict[str, Any]]:
             arabic = str(word.get("arabic") or word.get("text") or "").strip()
             if not arabic:
                 continue
+            transliteration = word.get("transliteration") or ""
+            if isinstance(transliteration, dict):
+                transliteration = transliteration.get("text") or ""
+            translation = word.get("translation") or word.get("meaning") or ""
+            if isinstance(translation, dict):
+                translation = translation.get("text") or translation.get("english") or ""
             parsed_words.append(
                 {
                     "arabic": arabic,
                     "simple_arabic": re.sub(r"[\u064B-\u065F\u0670\u06D6-\u06ED]", "", arabic),
-                    "translation": str(word.get("translation") or word.get("meaning") or "").strip(),
-                    "transliteration": str(word.get("transliteration") or "").strip(),
+                    "translation": str(translation).strip(),
+                    "transliteration": str(transliteration).strip(),
                 }
             )
         words_by_ayah[ayah_number] = parsed_words
@@ -356,8 +363,10 @@ async def quran_range(chapter_start: int, chapter_end: int):
     translation = ""
     source = ""
     word_meanings_available = True
-    for chapter_number in range(chapter_start, chapter_end + 1):
-        chapter_verses, chapter_translation, chapter_source = await _fetch_chapter(chapter_number)
+    results = await asyncio.gather(
+        *[_fetch_chapter(chapter_number) for chapter_number in range(chapter_start, chapter_end + 1)]
+    )
+    for chapter_verses, chapter_translation, chapter_source in results:
         verses.extend(chapter_verses)
         translation = chapter_translation
         source = chapter_source
