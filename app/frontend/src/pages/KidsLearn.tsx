@@ -325,6 +325,8 @@ function KidsLearn() {
   const examQuestions = useMemo<ExamQuestion[]>(() => {
     const questions: ExamQuestion[] = [];
 
+    // 8 target-word questions: four direct meaning checks, then four
+    // recognition-in-ayah checks. No identical question is repeated.
     for (const word of lessonWords) {
       const meaningChoices = [
         word.translation,
@@ -339,41 +341,67 @@ function KidsLearn() {
         options: cleanOptions(meaningChoices, word.translation),
         answer: word.translation,
       });
+    }
 
+    for (const word of lessonWords) {
+      const verse = exampleVersesFor(word)[0];
+      if (!verse) continue;
       const arabicChoices = [
         word.arabic,
         ...lessonWords.filter((item) => item.key !== word.key).map((item) => item.arabic),
-        ...repeatedWords.filter((item) => item.key !== word.key).slice(0, 6).map((item) => item.arabic),
       ];
       questions.push({
-        id: `arabic-${word.key}`,
+        id: `recognize-${word.key}-${verse.verse_key}`,
         wordKey: word.key,
         category: 'word',
-        prompt: `Which Qur’an word means “${word.translation}”?`,
+        prompt: 'Which target word from this lesson appears in this ayah?',
         options: cleanOptions(arabicChoices, word.arabic),
         answer: word.arabic,
-      });
-    }
-
-    for (const word of lessonWords.slice(0, 2)) {
-      const verse = exampleVersesFor(word)[0];
-      if (!verse) continue;
-      const choices = [
-        word.translation,
-        ...lessonWords.filter((item) => item.key !== word.key).map((item) => item.translation),
-        ...repeatedWords.filter((item) => item.key !== word.key).slice(0, 6).map((item) => item.translation),
-      ];
-      questions.push({
-        id: `context-${word.key}-${verse.verse_key}`,
-        wordKey: word.key,
-        category: 'context',
-        prompt: `In this ayah, what does ${word.arabic} mean?`,
-        options: cleanOptions(choices, word.translation),
-        answer: word.translation,
         verseKey: verse.verse_key,
         verseArabic: verse.arabic,
       });
     }
+
+    // 2 context questions: use the ayah itself rather than asking the
+    // same vocabulary question again.
+    const contextVerses = lessonWords
+      .flatMap((word) => exampleVersesFor(word))
+      .filter((verse, index, all) => all.findIndex((item) => item.verse_key === verse.verse_key) === index)
+      .slice(0, 2);
+
+    contextVerses.forEach((verse, index) => {
+      const presentLessonWords = lessonWords.filter((word) =>
+        verse.words.some((item) => normalizeArabic(item.simple_arabic || item.arabic) === word.key)
+      );
+      const presentKeys = new Set(presentLessonWords.map((word) => word.key));
+      const missingWord = lessonWords.find((word) => !presentKeys.has(word.key));
+
+      if (index === 0) {
+        const count = Math.max(1, presentLessonWords.length);
+        questions.push({
+          id: `context-count-${verse.verse_key}`,
+          wordKey: presentLessonWords[0]?.key || lessonWords[0]?.key || 'context',
+          category: 'context',
+          prompt: 'How many of today’s target words can you find in this ayah?',
+          options: cleanOptions([String(count), String(Math.max(1, count - 1)), String(count + 1)], String(count)),
+          answer: String(count),
+          verseKey: verse.verse_key,
+          verseArabic: verse.arabic,
+        });
+      } else if (missingWord) {
+        const distractors = presentLessonWords.map((word) => word.arabic);
+        questions.push({
+          id: `context-missing-${verse.verse_key}`,
+          wordKey: missingWord.key,
+          category: 'context',
+          prompt: 'Which target word is NOT in this ayah?',
+          options: cleanOptions([missingWord.arabic, ...distractors], missingWord.arabic),
+          answer: missingWord.arabic,
+          verseKey: verse.verse_key,
+          verseArabic: verse.arabic,
+        });
+      }
+    });
 
     return questions.slice(0, 10);
   }, [lessonWords, repeatedWords, chapter]);
@@ -647,6 +675,21 @@ function KidsLearn() {
                     )}
 
                     <h3 className="text-xl font-bold text-slate-900">{currentQuestion.prompt}</h3>
+
+                    {examAnswers[currentQuestion.id] && (
+                      <div
+                        className={`mt-3 rounded-2xl p-3 text-sm font-semibold ${
+                          examAnswers[currentQuestion.id] === currentQuestion.answer
+                            ? 'bg-emerald-50 text-emerald-800'
+                            : 'bg-rose-50 text-rose-800'
+                        }`}
+                      >
+                        {examAnswers[currentQuestion.id] === currentQuestion.answer
+                          ? 'Correct ✓'
+                          : `Wrong — the correct answer is ${currentQuestion.answer}.`}
+                      </div>
+                    )}
+
                     <div className="mt-4 grid gap-2">
                       {currentQuestion.options.map((option) => {
                         const chosen = examAnswers[currentQuestion.id];
@@ -684,19 +727,6 @@ function KidsLearn() {
                       })}
                     </div>
 
-                    {examAnswers[currentQuestion.id] && (
-                      <div
-                        className={`mt-4 rounded-2xl p-4 text-sm font-semibold ${
-                          examAnswers[currentQuestion.id] === currentQuestion.answer
-                            ? 'bg-emerald-50 text-emerald-800'
-                            : 'bg-rose-50 text-rose-800'
-                        }`}
-                      >
-                        {examAnswers[currentQuestion.id] === currentQuestion.answer
-                          ? 'Correct ✓'
-                          : `Wrong — the correct answer is ${currentQuestion.answer}.`}
-                      </div>
-                    )}
                   </div>
                 )}
 
