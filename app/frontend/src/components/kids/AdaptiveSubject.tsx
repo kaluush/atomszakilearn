@@ -125,6 +125,21 @@ export default function AdaptiveSubject({ child, area }: Props) {
   const childProgress = progress[child] || {};
   const today = localDateKey();
 
+  // Never test a source before explicitly teaching it.
+  const teachingSteps = useMemo(
+    () => [
+      {
+        title: area === 'dua' ? 'Where this du‘a comes from' : 'Where this lesson comes from',
+        body:
+          area === 'dua'
+            ? `This du‘a is from ${lesson.source}. Remember the source together with the meaning.`
+            : `The verified source for this lesson is ${lesson.source}. We will only test source information after showing it here.`,
+      },
+      ...lesson.steps,
+    ],
+    [area, lesson]
+  );
+
   const dueReviews = useMemo<SessionQuestion[]>(() => {
     const priorLessonIds = new Set(lessons.slice(0, lessonIndex).map((item) => item.id));
     return allConcepts(area)
@@ -290,7 +305,7 @@ export default function AdaptiveSubject({ child, area }: Props) {
     try {
       const sourceText = [
         `Verified source: ${lesson.source}`,
-        ...lesson.steps.map((step) => `${step.title}: ${step.body}`),
+        ...teachingSteps.map((step) => `${step.title}: ${step.body}`),
         `Takeaway: ${lesson.takeaway}`,
       ].join('\n');
 
@@ -473,11 +488,11 @@ export default function AdaptiveSubject({ child, area }: Props) {
             <div className="mb-4 text-sm italic text-slate-500">{lesson.transliteration}</div>
           )}
 
-          <div className="text-xs font-bold uppercase tracking-wide text-sky-700">Learn · step {learnStep + 1} of {lesson.steps.length}</div>
-          <h3 className="mt-1 text-xl font-bold text-slate-900">{lesson.steps[learnStep].title}</h3>
-          <p className="mt-3 text-base leading-7 text-slate-700">{lesson.steps[learnStep].body}</p>
+          <div className="text-xs font-bold uppercase tracking-wide text-sky-700">Learn · step {learnStep + 1} of {teachingSteps.length}</div>
+          <h3 className="mt-1 text-xl font-bold text-slate-900">{teachingSteps[learnStep].title}</h3>
+          <p className="mt-3 text-base leading-7 text-slate-700">{teachingSteps[learnStep].body}</p>
 
-          {lesson.connection && learnStep === lesson.steps.length - 1 && (
+          {lesson.connection && learnStep === teachingSteps.length - 1 && (
             <div className="mt-5 rounded-2xl border border-violet-100 bg-violet-50 p-4">
               <div className="flex items-center gap-2 text-sm font-bold text-violet-800">
                 <Link2 className="h-4 w-4" /> Connect it
@@ -486,7 +501,7 @@ export default function AdaptiveSubject({ child, area }: Props) {
             </div>
           )}
 
-          {learnStep === lesson.steps.length - 1 && (
+          {learnStep === teachingSteps.length - 1 && (
             <div className="mt-5 rounded-2xl bg-emerald-50 p-4">
               <div className="text-xs font-bold uppercase tracking-wide text-emerald-700">Remember</div>
               <p className="mt-1 text-sm font-semibold leading-6 text-emerald-900">{lesson.takeaway}</p>
@@ -514,7 +529,7 @@ export default function AdaptiveSubject({ child, area }: Props) {
             >
               <ArrowLeft className="h-4 w-4" /> Previous
             </button>
-            {learnStep < lesson.steps.length - 1 ? (
+            {learnStep < teachingSteps.length - 1 ? (
               <button
                 onClick={() => setLearnStep((value) => value + 1)}
                 className="flex items-center gap-2 rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white"
