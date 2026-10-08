@@ -1,0 +1,451 @@
+export type AdaptiveArea = 'dua' | 'history' | 'seerah';
+
+export type ConceptQuestion = {
+  id: string;
+  prompt: string;
+  answer: string;
+  options: string[];
+  mode?: 'choice' | 'text';
+  acceptedAnswers?: string[];
+};
+
+export type LearningConcept = {
+  id: string;
+  label: string;
+  questions: [ConceptQuestion, ConceptQuestion];
+};
+
+export type AdaptiveLesson = {
+  id: string;
+  area: AdaptiveArea;
+  title: string;
+  subtitle: string;
+  source: string;
+  arabic?: string;
+  transliteration?: string;
+  steps: { title: string; body: string }[];
+  takeaway: string;
+  connection?: string;
+  concepts: LearningConcept[];
+};
+
+const choice = (id: string, prompt: string, answer: string, options: string[]): ConceptQuestion => ({
+  id,
+  prompt,
+  answer,
+  options,
+  mode: 'choice',
+});
+
+const text = (
+  id: string,
+  prompt: string,
+  answer: string,
+  acceptedAnswers: string[] = [answer]
+): ConceptQuestion => ({
+  id,
+  prompt,
+  answer,
+  options: [],
+  mode: 'text',
+  acceptedAnswers,
+});
+
+export const ADAPTIVE_CURRICULUM: Record<AdaptiveArea, AdaptiveLesson[]> = {
+  dua: [
+    {
+      id: 'dua-knowledge',
+      area: 'dua',
+      title: 'Ask Allah for Knowledge',
+      subtitle: 'Learn the words, meaning, source, and when this du‘a fits.',
+      source: 'Qur’an 20:114',
+      arabic: 'رَبِّ زِدْنِي عِلْمًا',
+      transliteration: 'Rabbi zidni ‘ilma',
+      steps: [
+        { title: 'Read it', body: 'Rabbi means “my Lord.” Zidni means “increase me.” ‘Ilma means “knowledge.”' },
+        { title: 'Understand it', body: 'The du‘a asks Allah to increase beneficial knowledge. It is short enough to use often while learning.' },
+        { title: 'Use it', body: 'A good time to remember this du‘a is before studying, reading, or beginning a lesson.' },
+      ],
+      takeaway: 'Learning is something we ask Allah to increase.',
+      connection: 'This du‘a connects directly to every ZakiLearn lesson: learning itself can be an act of worship.',
+      concepts: [
+        {
+          id: 'dua-knowledge-meaning',
+          label: 'overall meaning',
+          questions: [
+            choice('q1', 'What are you asking Allah to increase?', 'Knowledge', ['Knowledge', 'Money', 'Sleep']),
+            text('q2', 'Type the main thing this du‘a asks Allah for.', 'knowledge', ['knowledge', 'ilm', '‘ilm']),
+          ],
+        },
+        {
+          id: 'dua-knowledge-rabbi',
+          label: 'Rabbi',
+          questions: [
+            choice('q3', 'What does “Rabbi” mean?', 'My Lord', ['My Lord', 'My book', 'My teacher']),
+            choice('q4', 'Which part means “My Lord”?', 'رَبِّ', ['رَبِّ', 'زِدْنِي', 'عِلْمًا']),
+          ],
+        },
+        {
+          id: 'dua-knowledge-zidni',
+          label: 'zidni',
+          questions: [
+            choice('q5', 'What does “zidni” mean here?', 'Increase me', ['Increase me', 'Forgive me', 'Guide them']),
+            choice('q6', 'Which Arabic word asks for an increase?', 'زِدْنِي', ['عِلْمًا', 'رَبِّ', 'زِدْنِي']),
+          ],
+        },
+        {
+          id: 'dua-knowledge-source',
+          label: 'source',
+          questions: [
+            choice('q7', 'Where is this du‘a found?', 'Qur’an 20:114', ['Qur’an 20:114', 'Qur’an 1:1', 'Qur’an 112:1']),
+            choice('q8', 'Is this du‘a Qur’anic?', 'Yes', ['Yes', 'No', 'Only a proverb']),
+          ],
+        },
+        {
+          id: 'dua-knowledge-use',
+          label: 'when to use it',
+          questions: [
+            choice('q9', 'Which situation best fits this du‘a?', 'Before studying', ['Before studying', 'When buying shoes', 'When choosing a game']),
+            choice('q10', 'What is the main lesson?', 'Ask Allah to grow your knowledge', ['Ask Allah to grow your knowledge', 'Knowledge does not matter', 'Only learn when tested']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'dua-good',
+      area: 'dua',
+      title: 'Good in This Life and the Next',
+      subtitle: 'Understand the balance inside one of the Qur’an’s great du‘as.',
+      source: 'Qur’an 2:201',
+      arabic: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
+      transliteration: 'Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina ‘adhaban-nar',
+      steps: [
+        { title: 'Three requests', body: 'The du‘a asks for good in this world, good in the Hereafter, and protection from the Fire.' },
+        { title: 'Balanced thinking', body: 'Islam teaches us not to forget either life: we ask Allah for good here and good after death.' },
+        { title: 'Remember the structure', body: 'Dunya: good. Akhirah: good. Fire: protection.' },
+      ],
+      takeaway: 'Ask Allah for a good life, a good Hereafter, and protection.',
+      connection: 'This connects daily life to the Hereafter instead of treating them as separate worlds.',
+      concepts: [
+        {
+          id: 'dua-good-dunya',
+          label: 'dunya',
+          questions: [
+            choice('q1', 'What does “dunya” refer to here?', 'This world', ['This world', 'The Hereafter', 'Only Makkah']),
+            choice('q2', 'What do we ask for in the dunya?', 'Good', ['Good', 'Punishment', 'Nothing']),
+          ],
+        },
+        {
+          id: 'dua-good-akhirah',
+          label: 'akhirah',
+          questions: [
+            choice('q3', 'What does “akhirah” mean?', 'The Hereafter', ['The Hereafter', 'This morning', 'A journey']),
+            choice('q4', 'What do we ask for in the Hereafter?', 'Good', ['Good', 'More sleep', 'A new house only']),
+          ],
+        },
+        {
+          id: 'dua-good-protection',
+          label: 'protection',
+          questions: [
+            choice('q5', 'What are we asking Allah to protect us from?', 'The punishment of the Fire', ['The punishment of the Fire', 'Learning', 'Good deeds']),
+            choice('q6', 'Which idea completes the du‘a?', 'Protection', ['Protection', 'Boasting', 'Forgetting']),
+          ],
+        },
+        {
+          id: 'dua-good-source',
+          label: 'source',
+          questions: [
+            choice('q7', 'Where is this du‘a found?', 'Qur’an 2:201', ['Qur’an 2:201', 'Qur’an 20:114', 'Qur’an 71:28']),
+            choice('q8', 'How many big requests are in this du‘a?', 'Three', ['Three', 'One', 'Five']),
+          ],
+        },
+        {
+          id: 'dua-good-balance',
+          label: 'balance',
+          questions: [
+            choice('q9', 'Which summary is best?', 'Good here, good in the Hereafter, and protection', ['Good here, good in the Hereafter, and protection', 'Only worldly success', 'Only one request']),
+            choice('q10', 'What does this du‘a teach us not to forget?', 'Both this life and the Hereafter', ['Both this life and the Hereafter', 'Only school', 'Only travel']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'dua-parents',
+      area: 'dua',
+      title: 'Ask Forgiveness for Your Parents',
+      subtitle: 'Learn a Qur’anic du‘a that includes your parents.',
+      source: 'Qur’an 71:28',
+      arabic: 'رَبِّ اغْفِرْ لِي وَلِوَالِدَيَّ',
+      transliteration: 'Rabbighfir li wa liwalidayya',
+      steps: [
+        { title: 'Begin with Allah', body: 'Rabbi means “my Lord.” The du‘a begins by turning directly to Allah.' },
+        { title: 'Ask forgiveness', body: 'Aghfir li means “forgive me.” The child asks forgiveness for himself or herself.' },
+        { title: 'Include your parents', body: 'Wa liwalidayya means “and my parents.” The du‘a teaches us to remember our parents in prayer.' },
+      ],
+      takeaway: 'Ask Allah to forgive you and your parents.',
+      connection: 'This connects worship with gratitude and care for family.',
+      concepts: [
+        {
+          id: 'dua-parents-meaning',
+          label: 'overall meaning',
+          questions: [
+            choice('q1', 'Who is included in this du‘a?', 'You and your parents', ['You and your parents', 'Only friends', 'Only teachers']),
+            text('q2', 'Type the family members mentioned in this du‘a.', 'parents', ['parents', 'my parents']),
+          ],
+        },
+        {
+          id: 'dua-parents-ghfir',
+          label: 'forgiveness',
+          questions: [
+            choice('q3', 'What does “ighfir li” ask for?', 'Forgiveness for me', ['Forgiveness for me', 'Food for me', 'Travel for me']),
+            choice('q4', 'What is the main action being asked from Allah?', 'Forgive', ['Forgive', 'Buy', 'Hide']),
+          ],
+        },
+        {
+          id: 'dua-parents-walidayya',
+          label: 'parents',
+          questions: [
+            choice('q5', 'What does “walidayya” refer to?', 'My parents', ['My parents', 'My books', 'My neighbors']),
+            choice('q6', 'Which phrase includes the parents?', 'وَلِوَالِدَيَّ', ['وَلِوَالِدَيَّ', 'رَبِّ', 'لِي']),
+          ],
+        },
+        {
+          id: 'dua-parents-source',
+          label: 'source',
+          questions: [
+            choice('q7', 'Which Qur’an reference contains this du‘a?', 'Qur’an 71:28', ['Qur’an 71:28', 'Qur’an 2:201', 'Qur’an 20:114']),
+            choice('q8', 'Is remembering parents in du‘a part of the Qur’anic example?', 'Yes', ['Yes', 'No', 'Only on holidays']),
+          ],
+        },
+        {
+          id: 'dua-parents-lesson',
+          label: 'lesson',
+          questions: [
+            choice('q9', 'What character lesson fits this du‘a?', 'Remember your parents in prayer', ['Remember your parents in prayer', 'Forget everyone else', 'Never ask forgiveness']),
+            choice('q10', 'What are you asking Allah to do for your parents?', 'Forgive them', ['Forgive them', 'Test them', 'Ignore them']),
+          ],
+        },
+      ],
+    },
+  ],
+  history: [
+    {
+      id: 'history-revelation',
+      area: 'history',
+      title: 'How Revelation Began',
+      subtitle: 'Build the first part of the Qur’an history timeline.',
+      source: 'Sahih al-Bukhari 3',
+      steps: [
+        { title: 'Place', body: 'Prophet Muhammad ﷺ used to spend time in the cave of Hira near Makkah.' },
+        { title: 'Messenger', body: 'Angel Jibril came to him with the beginning of revelation.' },
+        { title: 'Beginning', body: 'This marked the beginning of Qur’anic revelation to Prophet Muhammad ﷺ.' },
+      ],
+      takeaway: 'The first revelation came through Jibril to Prophet Muhammad ﷺ at Hira.',
+      connection: 'You will meet the same event in Seerah. Qur’an History asks what it means for revelation; Seerah asks what happened in the Prophet’s ﷺ life.',
+      concepts: [
+        { id: 'history-revelation-person', label: 'recipient', questions: [
+          choice('q1', 'Who received the Qur’anic revelation?', 'Prophet Muhammad ﷺ', ['Prophet Muhammad ﷺ', 'A merchant', 'A king']),
+          choice('q2', 'Who was the Prophet receiving revelation in this lesson?', 'Muhammad ﷺ', ['Muhammad ﷺ', 'Musa عليه السلام', 'A traveler']),
+        ]},
+        { id: 'history-revelation-jibril', label: 'Jibril', questions: [
+          choice('q3', 'Who brought the first revelation?', 'Angel Jibril', ['Angel Jibril', 'A poet', 'A ruler']),
+          text('q4', 'Type the name of the angel who brought revelation.', 'Jibril', ['jibril', 'jibreel', 'gabriel']),
+        ]},
+        { id: 'history-revelation-place', label: 'Hira', questions: [
+          choice('q5', 'Where did the first revelation come?', 'Cave of Hira', ['Cave of Hira', 'A market', 'A ship']),
+          choice('q6', 'Hira is connected with which event?', 'The first revelation', ['The first revelation', 'The Hijrah arrival', 'The compilation under Abu Bakr']),
+        ]},
+        { id: 'history-revelation-order', label: 'sequence', questions: [
+          choice('q7', 'Which came first in our Qur’an-history timeline?', 'The beginning of revelation', ['The beginning of revelation', 'Compilation under Abu Bakr', 'Standard copies under Uthman']),
+          choice('q8', 'What did the event at Hira begin?', 'Qur’anic revelation to Muhammad ﷺ', ['Qur’anic revelation to Muhammad ﷺ', 'The Hijrah to Madinah', 'A trade journey']),
+        ]},
+        { id: 'history-revelation-source', label: 'source', questions: [
+          choice('q9', 'Which source is listed for this lesson?', 'Sahih al-Bukhari 3', ['Sahih al-Bukhari 3', 'Qur’an 9:40', 'Qur’an 71:28']),
+          choice('q10', 'What should you connect Hira with?', 'The start of revelation', ['The start of revelation', 'The end of revelation', 'Only a geography fact']),
+        ]},
+      ],
+    },
+    {
+      id: 'history-makkah-madinah',
+      area: 'history',
+      title: 'Revelation Over Time',
+      subtitle: 'Understand that the Qur’an was revealed gradually across different periods.',
+      source: 'Qur’an 17:106; Makki/Madani classification',
+      steps: [
+        { title: 'Gradual revelation', body: 'The Qur’an was revealed over time, not handed down to the community as one completed book in a single day.' },
+        { title: 'Before Hijrah', body: 'Revelation before the Hijrah is called Makki in the standard classification.' },
+        { title: 'After Hijrah', body: 'Revelation after the Hijrah is called Madani in the standard classification.' },
+      ],
+      takeaway: 'The Hijrah is the key dividing point for Makki and Madani revelation.',
+      connection: 'This connects directly to the Seerah lesson on the Hijrah from Makkah to Madinah.',
+      concepts: [
+        { id: 'history-period-gradual', label: 'gradual revelation', questions: [
+          choice('q1', 'Was the Qur’an revealed all at once to the community?', 'No', ['No', 'Yes', 'Only in Madinah']),
+          choice('q2', 'Which description is correct?', 'Revelation came over time', ['Revelation came over time', 'It arrived as one printed book', 'It began after the Hijrah only']),
+        ]},
+        { id: 'history-period-makki', label: 'Makki', questions: [
+          choice('q3', 'In the standard classification, what is revelation before the Hijrah called?', 'Makki', ['Makki', 'Madani', 'Andalusi']),
+          choice('q4', 'Which event separates Makki from Madani?', 'The Hijrah', ['The Hijrah', 'A school year', 'A trade fair']),
+        ]},
+        { id: 'history-period-madani', label: 'Madani', questions: [
+          choice('q5', 'What is revelation after the Hijrah called?', 'Madani', ['Madani', 'Makki', 'Hirawi']),
+          choice('q6', 'Madani revelation belongs to which side of the Hijrah?', 'After it', ['After it', 'Before it', 'Unrelated to it']),
+        ]},
+        { id: 'history-period-sequence', label: 'timeline', questions: [
+          choice('q7', 'Which comes first?', 'Makki period', ['Makki period', 'Madani period', 'They are simultaneous']),
+          choice('q8', 'What major Seerah event sits between the two periods?', 'Hijrah', ['Hijrah', 'First trade journey', 'Birth']),
+        ]},
+        { id: 'history-period-source', label: 'source idea', questions: [
+          choice('q9', 'What does Qur’an 17:106 help us understand?', 'Revelation was given over time', ['Revelation was given over time', 'There are only two Surahs', 'The Qur’an is a history book only']),
+          choice('q10', 'Why does the period matter?', 'It helps place revelation in its historical setting', ['It helps place revelation in its historical setting', 'It changes the Arabic alphabet', 'It removes the need for context']),
+        ]},
+      ],
+    },
+    {
+      id: 'history-preservation',
+      area: 'history',
+      title: 'Preserving and Compiling the Qur’an',
+      subtitle: 'See how memorization, writing, and compilation fit together.',
+      source: 'Qur’an 75:17; Sahih al-Bukhari 4986–4987',
+      steps: [
+        { title: 'During the Prophet’s ﷺ life', body: 'The Qur’an was recited, memorized, and written during the Prophet’s ﷺ lifetime.' },
+        { title: 'After his death', body: 'Under Abu Bakr, the Qur’an was gathered into a compiled collection after careful verification.' },
+        { title: 'Later standard copies', body: 'Under Uthman ibn Affan, standard copies were prepared and sent out to help the Muslim community remain unified in recitation.' },
+      ],
+      takeaway: 'Preservation involved memorization, writing, careful collection, and transmission.',
+      connection: 'This lesson follows the revelation timeline: first revelation, then years of recitation, then preservation and compilation.',
+      concepts: [
+        { id: 'history-preserve-lifetime', label: 'Prophet lifetime', questions: [
+          choice('q1', 'How was the Qur’an preserved during the Prophet’s ﷺ lifetime?', 'By memorization and writing', ['By memorization and writing', 'Only by pictures', 'Only after his death']),
+          choice('q2', 'Which happened while the Prophet ﷺ was alive?', 'Recitation, memorization, and writing', ['Recitation, memorization, and writing', 'Printing presses', 'Modern recording']),
+        ]},
+        { id: 'history-preserve-abubakr', label: 'Abu Bakr compilation', questions: [
+          choice('q3', 'Under whose caliphate was the Qur’an gathered into a compiled collection?', 'Abu Bakr', ['Abu Bakr', 'Heraclius', 'Abu Lahab']),
+          choice('q4', 'Which came first after the Prophet’s ﷺ death?', 'Compilation under Abu Bakr', ['Compilation under Abu Bakr', 'Standard copies under Uthman', 'A modern translation']),
+        ]},
+        { id: 'history-preserve-uthman', label: 'Uthman copies', questions: [
+          choice('q5', 'Who oversaw preparation of standard copies later?', 'Uthman ibn Affan', ['Uthman ibn Affan', 'Abu Jahl', 'Najashi']),
+          choice('q6', 'Why were standard copies prepared?', 'To help preserve unity in recitation', ['To help preserve unity in recitation', 'To replace Arabic', 'To shorten the Qur’an']),
+        ]},
+        { id: 'history-preserve-order', label: 'sequence', questions: [
+          choice('q7', 'Put these in the correct order.', 'Revelation → preservation during the Prophet’s life → compilation → standard copies', ['Revelation → preservation during the Prophet’s life → compilation → standard copies', 'Standard copies → revelation → compilation', 'Compilation → first revelation → writing']),
+          choice('q8', 'Which method was NOT part of early preservation?', 'Printing press', ['Printing press', 'Memorization', 'Writing']),
+        ]},
+        { id: 'history-preserve-source', label: 'source', questions: [
+          choice('q9', 'Which hadith references are listed for compilation and standard copies?', 'Sahih al-Bukhari 4986–4987', ['Sahih al-Bukhari 4986–4987', 'Qur’an 2:201', 'Qur’an 71:28']),
+          choice('q10', 'Which summary is strongest?', 'Preservation used several careful methods', ['Preservation used several careful methods', 'Only one person preserved everything', 'Writing was never used']),
+        ]},
+      ],
+    },
+  ],
+  seerah: [
+    {
+      id: 'seerah-trust',
+      area: 'seerah',
+      title: 'Known for Truthfulness',
+      subtitle: 'Begin Seerah by looking at character before prophethood.',
+      source: 'Sahih al-Bukhari 7',
+      steps: [
+        { title: 'Before prophethood', body: 'Muhammad ﷺ lived among Quraysh before revelation and was known to them personally.' },
+        { title: 'A revealing testimony', body: 'In the report of Heraclius, Abu Sufyan acknowledged that Muhammad ﷺ had not been accused of lying before his prophetic claim.' },
+        { title: 'Character matters', body: 'Truthfulness and trustworthiness are important parts of understanding the Prophet’s ﷺ character.' },
+      ],
+      takeaway: 'Truthfulness was part of the Prophet’s ﷺ known character.',
+      connection: 'Later Seerah events make more sense when you remember the character people had already seen in him.',
+      concepts: [
+        { id: 'seerah-trust-before', label: 'before prophethood', questions: [
+          choice('q1', 'When did people know Muhammad ﷺ personally?', 'Before prophethood as well as after', ['Before prophethood as well as after', 'Only after the Hijrah', 'Only after his death']),
+          choice('q2', 'What character quality is central to this lesson?', 'Truthfulness', ['Truthfulness', 'Boasting', 'Carelessness']),
+        ]},
+        { id: 'seerah-trust-report', label: 'Abu Sufyan report', questions: [
+          choice('q3', 'In the Heraclius report, what did Abu Sufyan say about earlier accusations of lying?', 'He had not been accused of lying', ['He had not been accused of lying', 'Everyone accused him of lying', 'He had never met him']),
+          choice('q4', 'Why is that testimony useful?', 'It describes his known character before the claim of prophethood', ['It describes his known character before the claim of prophethood', 'It gives a Qur’an translation', 'It describes Madinah geography']),
+        ]},
+        { id: 'seerah-trust-character', label: 'character', questions: [
+          choice('q5', 'Which behavior matches truthfulness?', 'Speaking honestly', ['Speaking honestly', 'Making up stories', 'Breaking every promise']),
+          choice('q6', 'Why study character in Seerah?', 'It helps us understand how the Prophet ﷺ lived', ['It helps us understand how the Prophet ﷺ lived', 'It replaces learning events', 'It removes the need for evidence']),
+        ]},
+        { id: 'seerah-trust-sequence', label: 'sequence', questions: [
+          choice('q7', 'Does this lesson come before or after the first revelation?', 'Before', ['Before', 'After only', 'Unrelated']),
+          choice('q8', 'What comes next in our Seerah sequence?', 'The first revelation', ['The first revelation', 'Compilation under Uthman', 'A modern event']),
+        ]},
+        { id: 'seerah-trust-source', label: 'source', questions: [
+          choice('q9', 'Which source is listed?', 'Sahih al-Bukhari 7', ['Sahih al-Bukhari 7', 'Qur’an 71:28', 'Qur’an 2:201']),
+          choice('q10', 'Which summary is best?', 'Known truthfulness helps us understand his character', ['Known truthfulness helps us understand his character', 'Character does not matter', 'Only dates matter in Seerah']),
+        ]},
+      ],
+    },
+    {
+      id: 'seerah-hira',
+      area: 'seerah',
+      title: 'The First Revelation at Hira',
+      subtitle: 'Follow the event as a Seerah episode, not just a fact.',
+      source: 'Sahih al-Bukhari 3',
+      steps: [
+        { title: 'Before the encounter', body: 'Prophet Muhammad ﷺ would spend time in worship and reflection in the cave of Hira.' },
+        { title: 'Jibril comes', body: 'Angel Jibril came to him and the first revelation began.' },
+        { title: 'A turning point', body: 'This event began his mission as Allah’s Messenger and the period of Qur’anic revelation.' },
+      ],
+      takeaway: 'Hira is both a Seerah turning point and the beginning of Qur’anic revelation.',
+      connection: 'You already meet this same event in Qur’an History. Here, focus on where it sits in the Prophet’s ﷺ life.',
+      concepts: [
+        { id: 'seerah-hira-place', label: 'place', questions: [
+          choice('q1', 'Where was the Prophet ﷺ when the first revelation began?', 'Cave of Hira', ['Cave of Hira', 'Madinah market', 'A ship']),
+          text('q2', 'Type the name of the cave.', 'Hira', ['hira', 'ḥirā', 'hiraa']),
+        ]},
+        { id: 'seerah-hira-jibril', label: 'Jibril', questions: [
+          choice('q3', 'Who came to the Prophet ﷺ at Hira?', 'Angel Jibril', ['Angel Jibril', 'A king', 'A merchant']),
+          choice('q4', 'What did Jibril bring?', 'Revelation', ['Revelation', 'A trade contract', 'A map']),
+        ]},
+        { id: 'seerah-hira-turning', label: 'turning point', questions: [
+          choice('q5', 'Why is Hira a major turning point?', 'Revelation and the prophetic mission began', ['Revelation and the prophetic mission began', 'The Qur’an was printed', 'The Hijrah ended']),
+          choice('q6', 'Which subject also studies this event?', 'Qur’an History', ['Qur’an History', 'Only mathematics', 'Only geography']),
+        ]},
+        { id: 'seerah-hira-order', label: 'sequence', questions: [
+          choice('q7', 'Which comes first?', 'Known character before prophethood', ['Known character before prophethood', 'First revelation', 'Hijrah']),
+          choice('q8', 'Which comes after the first revelation in our broad Seerah timeline?', 'The Makkan mission and later Hijrah', ['The Makkan mission and later Hijrah', 'Birth before revelation', 'Compilation under Abu Bakr immediately']),
+        ]},
+        { id: 'seerah-hira-source', label: 'source', questions: [
+          choice('q9', 'Which source is listed for the Hira account?', 'Sahih al-Bukhari 3', ['Sahih al-Bukhari 3', 'Qur’an 9:40', 'Qur’an 2:201']),
+          choice('q10', 'What should “Hira” immediately remind you of?', 'The first revelation', ['The first revelation', 'The final compilation', 'A Madinah battle']),
+        ]},
+      ],
+    },
+    {
+      id: 'seerah-hijrah',
+      area: 'seerah',
+      title: 'The Hijrah to Madinah',
+      subtitle: 'Understand the journey and why it changed the Muslim community.',
+      source: 'Qur’an 9:40',
+      steps: [
+        { title: 'Leaving Makkah', body: 'The Prophet ﷺ left Makkah during the Hijrah as the Muslim community moved into a new stage.' },
+        { title: 'The cave', body: 'Qur’an 9:40 refers to the Prophet ﷺ and his companion in the cave during the journey.' },
+        { title: 'Madinah', body: 'The migration to Madinah became a major turning point in the life of the Muslim community.' },
+      ],
+      takeaway: 'The Hijrah moved the Seerah from the Makkan period into the Madinan period.',
+      connection: 'This is also the dividing point used in Qur’an History for Makki and Madani revelation.',
+      concepts: [
+        { id: 'seerah-hijrah-route', label: 'route', questions: [
+          choice('q1', 'The Hijrah in this lesson was from Makkah to where?', 'Madinah', ['Madinah', 'Cairo', 'Damascus']),
+          text('q2', 'Type the city the Prophet ﷺ migrated to.', 'Madinah', ['madinah', 'medina']),
+        ]},
+        { id: 'seerah-hijrah-cave', label: 'cave', questions: [
+          choice('q3', 'What does Qur’an 9:40 mention during the journey?', 'The Prophet ﷺ and his companion in the cave', ['The Prophet ﷺ and his companion in the cave', 'A sea voyage', 'A printed book']),
+          choice('q4', 'Which verse is listed for this lesson?', 'Qur’an 9:40', ['Qur’an 9:40', 'Qur’an 20:114', 'Qur’an 71:28']),
+        ]},
+        { id: 'seerah-hijrah-turning', label: 'turning point', questions: [
+          choice('q5', 'Why is the Hijrah a major turning point?', 'It begins a new stage for the Muslim community in Madinah', ['It begins a new stage for the Muslim community in Madinah', 'It ends all revelation', 'It happens before prophethood']),
+          choice('q6', 'Which period comes after the Hijrah?', 'Madinan period', ['Madinan period', 'Makkan period', 'Pre-prophethood only']),
+        ]},
+        { id: 'seerah-hijrah-connection', label: 'history connection', questions: [
+          choice('q7', 'What Qur’an History idea uses the Hijrah as a dividing point?', 'Makki and Madani revelation', ['Makki and Madani revelation', 'Arabic alphabet order', 'Number of prophets']),
+          choice('q8', 'Which comes first in the Seerah sequence?', 'First revelation', ['First revelation', 'Hijrah', 'They are the same event']),
+        ]},
+        { id: 'seerah-hijrah-lesson', label: 'lesson', questions: [
+          choice('q9', 'Which summary is best?', 'The Hijrah moved the community from the Makkan stage to the Madinan stage', ['The Hijrah moved the community from the Makkan stage to the Madinan stage', 'The Hijrah was only a sightseeing trip', 'The Hijrah happened before revelation']),
+          choice('q10', 'What should “Hijrah” help you place on a timeline?', 'The move from Makkah to Madinah', ['The move from Makkah to Madinah', 'The first compilation', 'The Prophet’s ﷺ birth']),
+        ]},
+      ],
+    },
+  ],
+};
