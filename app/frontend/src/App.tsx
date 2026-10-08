@@ -24,6 +24,7 @@ import Isbar from './pages/Isbar';
 import IsbarSignup from './pages/IsbarSignup';
 import IsbarSession from './pages/IsbarSession';
 import IsbarProgress from './pages/IsbarProgress';
+import KidsLearn from './pages/KidsLearn';
 // MODULE_IMPORTS_START
 // MODULE_IMPORTS_END
 
@@ -32,6 +33,7 @@ const queryClient = new QueryClient();
 const AppRoutes = () => (
   <Routes>
     <Route path="/" element={<Index />} />
+    <Route path="/kids" element={<KidsLearn />} />
     <Route path="/teacher" element={<Teacher />} />
     <Route path="/teacher/homework" element={<TeacherHomework />} />
     <Route path="/teacher/homework/:id" element={<TeacherHomeworkResults />} />
