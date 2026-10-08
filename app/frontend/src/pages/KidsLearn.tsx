@@ -59,6 +59,14 @@ type RankedWord = QuranWord & {
   verseKeys: string[];
 };
 
+type PassageLesson = {
+  chapterNumber: number;
+  startVerse: number;
+  endVerse: number;
+  verses: QuranVerse[];
+  words: RankedWord[];
+};
+
 type ExamQuestion = {
   id: string;
   wordKey: string;
@@ -190,7 +198,6 @@ function KidsLearn() {
   const [quranLoading, setQuranLoading] = useState(false);
   const [quranError, setQuranError] = useState('');
   const [lessonNumber, setLessonNumber] = useState(1);
-  const [activeLessonKeys, setActiveLessonKeys] = useState<string[]>([]);
   const [lessonStep, setLessonStep] = useState(0);
   const [examIndex, setExamIndex] = useState(0);
   const [examAnswers, setExamAnswers] = useState<Record<string, string>>({});
@@ -223,7 +230,6 @@ function KidsLearn() {
     setQuranError('');
     setChapter(null);
     setLessonNumber(1);
-    setActiveLessonKeys([]);
     resetLesson();
     try {
       const start = Math.min(chapterStart, chapterEnd);
@@ -259,7 +265,7 @@ function KidsLearn() {
       }
     }
     return Array.from(map.values())
-      .filter((word) => word.count > 1 && word.translation)
+      .filter((word) => word.translation)
       .sort((a, b) => b.count - a.count);
   }, [chapter]);
 
@@ -275,21 +281,81 @@ function KidsLearn() {
     });
   }, [repeatedWords, childWordProgress]);
 
-  useEffect(() => {
-    if (chapter && rankedWords.length > 0 && activeLessonKeys.length === 0) {
-      setActiveLessonKeys(rankedWords.slice(0, 4).map((word) => word.key));
-    }
-  }, [chapter, rankedWords, activeLessonKeys.length]);
+  const passageLessons = useMemo<PassageLesson[]>(() => {
+    if (!chapter) return [];
 
-  const lessonWords = useMemo(
-    () =>
-      activeLessonKeys.length > 0
-        ? activeLessonKeys
-            .map((key) => repeatedWords.find((word) => word.key === key))
-            .filter((word): word is RankedWord => Boolean(word))
-        : rankedWords.slice(0, 4),
-    [activeLessonKeys, repeatedWords, rankedWords]
-  );
+    const wordByKey = new Map(repeatedWords.map((word) => [word.key, word]));
+    const byChapter = new Map<number, QuranVerse[]>();
+
+    for (const verse of chapter.verses) {
+      const chapterNumber = Number(String(verse.verse_key).split(':')[0]) || chapter.chapter_start;
+      if (!byChapter.has(chapterNumber)) byChapter.set(chapterNumber, []);
+      byChapter.get(chapterNumber)!.push(verse);
+    }
+
+    const lessons: PassageLesson[] = [];
+    const chapterNumbers = Array.from(byChapter.keys()).sort((a, b) => a - b);
+
+    for (const chapterNumber of chapterNumbers) {
+      const verses = (byChapter.get(chapterNumber) || []).sort((a, b) => a.verse_number - b.verse_number);
+      let index = 0;
+
+      while (index < verses.length) {
+        let endIndex = Math.min(index + 2, verses.length - 1);
+        let selectedWords: RankedWord[] = [];
+
+        while (endIndex < verses.length) {
+          const passage = verses.slice(index, endIndex + 1);
+          const localCounts = new Map<string, number>();
+
+          for (const verse of passage) {
+            for (const word of verse.words) {
+              const key = normalizeArabic(word.simple_arabic || word.arabic);
+              if (key && wordByKey.has(key)) localCounts.set(key, (localCounts.get(key) || 0) + 1);
+            }
+          }
+
+          selectedWords = Array.from(localCounts.keys())
+            .map((key) => wordByKey.get(key)!)
+            .sort((a, b) => {
+              const ap = childWordProgress[a.key] || { attempts: 0, correct: 0 };
+              const bp = childWordProgress[b.key] || { attempts: 0, correct: 0 };
+              const aNeedsReview = ap.correct < 2 ? 0 : 1;
+              const bNeedsReview = bp.correct < 2 ? 0 : 1;
+              if (aNeedsReview !== bNeedsReview) return aNeedsReview - bNeedsReview;
+
+              const aLocal = localCounts.get(a.key) || 0;
+              const bLocal = localCounts.get(b.key) || 0;
+              if (aLocal !== bLocal) return bLocal - aLocal;
+              return b.count - a.count;
+            })
+            .slice(0, 4);
+
+          if (selectedWords.length >= 4 || endIndex - index + 1 >= 7 || endIndex === verses.length - 1) {
+            const passage = verses.slice(index, endIndex + 1);
+            if (selectedWords.length > 0) {
+              lessons.push({
+                chapterNumber,
+                startVerse: passage[0].verse_number,
+                endVerse: passage[passage.length - 1].verse_number,
+                verses: passage,
+                words: selectedWords,
+              });
+            }
+            index = endIndex + 1;
+            break;
+          }
+
+          endIndex += 1;
+        }
+      }
+    }
+
+    return lessons;
+  }, [chapter, repeatedWords, childWordProgress]);
+
+  const currentPassage = passageLessons[Math.min(lessonNumber - 1, Math.max(0, passageLessons.length - 1))] || null;
+  const lessonWords = currentPassage?.words || [];
 
   const reviewWords = useMemo(
     () =>
@@ -309,17 +375,10 @@ function KidsLearn() {
   }, [repeatedWords, childWordProgress]);
 
   const exampleVersesFor = (word: RankedWord) => {
-    if (!chapter) return [];
-    const lessonKeys = new Set(lessonWords.map((item) => item.key));
-    return chapter.verses
+    if (!currentPassage) return [];
+    return currentPassage.verses
       .filter((verse) => verse.words.some((item) => normalizeArabic(item.simple_arabic || item.arabic) === word.key))
-      .map((verse) => ({
-        verse,
-        overlap: verse.words.filter((item) => lessonKeys.has(normalizeArabic(item.simple_arabic || item.arabic))).length,
-      }))
-      .sort((a, b) => b.overlap - a.overlap || a.verse.words.length - b.verse.words.length)
-      .slice(0, 2)
-      .map((item) => item.verse);
+      .slice(0, 2);
   };
 
   const examQuestions = useMemo<ExamQuestion[]>(() => {
@@ -562,7 +621,7 @@ function KidsLearn() {
                   <Search className="h-4 w-4" /> {quranLoading ? 'Building lesson…' : 'Build my lesson'}
                 </button>
               </div>
-              <p className="mt-3 text-xs leading-5 text-slate-500">Choose up to 10 Surahs. ZakiLearn finds the most useful repeated words, teaches four at a time, then checks understanding.</p>
+              <p className="mt-3 text-xs leading-5 text-slate-500">Choose up to 10 Surahs. Lessons now move through the Qur’an in order. Each lesson stays inside a nearby passage, while frequency decides which words are most worth teaching.</p>
               {quranError && <div className="mt-4 rounded-2xl bg-amber-50 p-4 text-sm leading-6 text-amber-900">{quranError}</div>}
             </div>
 
@@ -570,7 +629,9 @@ function KidsLearn() {
               <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wide text-emerald-700">Lesson {lessonNumber}</p>
+                    <p className="text-xs font-bold uppercase tracking-wide text-emerald-700">
+                      Lesson {lessonNumber}{currentPassage ? ` · Surah ${currentPassage.chapterNumber}, Ayat ${currentPassage.startVerse}–${currentPassage.endVerse}` : ''}
+                    </p>
                     <h2 className="text-2xl font-bold text-slate-900">
                       {lessonStep === 0 ? 'Words to learn' : lessonStep <= lessonWords.length ? `Word ${lessonStep} of ${lessonWords.length}` : 'Quick exam'}
                     </h2>
@@ -597,7 +658,9 @@ function KidsLearn() {
                       </div>
                     )}
 
-                    <p className="mb-4 text-sm leading-6 text-slate-600">Learn these four words first. Next, you will see each one inside selected Qur’an ayat.</p>
+                    <p className="mb-4 text-sm leading-6 text-slate-600">
+                      Learn the highest-value words from this passage first. Then move through the selected ayat in their Qur’an order.
+                    </p>
                     <div className="grid gap-3 sm:grid-cols-2">
                       {lessonWords.map((word) => {
                         const p = childWordProgress[word.key] || { attempts: 0, correct: 0 };
@@ -740,13 +803,13 @@ function KidsLearn() {
                     </p>
                     <button
                       onClick={() => {
-                        setLessonNumber((value) => value + 1);
-                        setActiveLessonKeys(rankedWords.slice(0, 4).map((word) => word.key));
+                        setLessonNumber((value) => Math.min(value + 1, passageLessons.length));
                         resetLesson();
                       }}
-                      className="mt-4 rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white"
+                      disabled={lessonNumber >= passageLessons.length}
+                      className="mt-4 rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
                     >
-                      Next lesson
+                      {lessonNumber < passageLessons.length ? 'Next lesson' : 'Range complete'}
                     </button>
                   </div>
                 )}
