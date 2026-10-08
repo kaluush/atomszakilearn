@@ -46,7 +46,8 @@ type QuranVerse = {
 };
 
 type QuranChapter = {
-  chapter_number: number;
+  chapter_start: number;
+  chapter_end: number;
   translation: string;
   source: string;
   verses: QuranVerse[];
@@ -202,7 +203,8 @@ function KidsLearn() {
   const [area, setArea] = useState<AreaId | null>(null);
   const [progress, setProgress] = useState<ProgressState>(() => readProgress());
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [chapterNumber, setChapterNumber] = useState(1);
+  const [chapterStart, setChapterStart] = useState(1);
+  const [chapterEnd, setChapterEnd] = useState(2);
   const [chapter, setChapter] = useState<QuranChapter | null>(null);
   const [quranLoading, setQuranLoading] = useState(false);
   const [quranError, setQuranError] = useState('');
@@ -235,7 +237,12 @@ function KidsLearn() {
     setChapter(null);
     setSelectedWord(null);
     try {
-      const response = await fetch(`/api/kids/quran/chapter/${chapterNumber}`);
+      const start = Math.min(chapterStart, chapterEnd);
+      const end = Math.max(chapterStart, chapterEnd);
+      if (end - start > 9) {
+        throw new Error('Choose at most 10 Surahs at a time for this family version.');
+      }
+      const response = await fetch(`/api/kids/quran/range/${start}/${end}`);
       const payload = await response.json();
       if (!response.ok) {
         throw new Error(payload?.detail || 'Unable to load Qur’an content.');
@@ -425,16 +432,30 @@ function KidsLearn() {
         {area === 'quran' ? (
           <section className="space-y-5">
             <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-              <label className="text-sm font-semibold text-slate-800">Choose a Surah number</label>
-              <div className="mt-3 flex gap-2">
-                <input
-                  type="number"
-                  min={1}
-                  max={114}
-                  value={chapterNumber}
-                  onChange={(event) => setChapterNumber(Math.min(114, Math.max(1, Number(event.target.value) || 1)))}
-                  className="w-28 rounded-2xl border border-slate-300 px-4 py-3 text-lg font-semibold outline-none focus:border-emerald-500"
-                />
+              <label className="text-sm font-semibold text-slate-800">Choose a Surah range</label>
+              <div className="mt-3 flex flex-wrap items-end gap-2">
+                <label className="text-xs font-medium text-slate-500">
+                  From
+                  <input
+                    type="number"
+                    min={1}
+                    max={114}
+                    value={chapterStart}
+                    onChange={(event) => setChapterStart(Math.min(114, Math.max(1, Number(event.target.value) || 1)))}
+                    className="mt-1 block w-24 rounded-2xl border border-slate-300 px-4 py-3 text-lg font-semibold text-slate-900 outline-none focus:border-emerald-500"
+                  />
+                </label>
+                <label className="text-xs font-medium text-slate-500">
+                  To
+                  <input
+                    type="number"
+                    min={1}
+                    max={114}
+                    value={chapterEnd}
+                    onChange={(event) => setChapterEnd(Math.min(114, Math.max(1, Number(event.target.value) || 1)))}
+                    className="mt-1 block w-24 rounded-2xl border border-slate-300 px-4 py-3 text-lg font-semibold text-slate-900 outline-none focus:border-emerald-500"
+                  />
+                </label>
                 <button
                   onClick={loadChapter}
                   disabled={quranLoading}
@@ -445,7 +466,7 @@ function KidsLearn() {
                 </button>
               </div>
               <p className="mt-3 text-xs leading-5 text-slate-500">
-                Qur’an text and translation come from Quran Foundation. In their pre-live environment, only Surah 1 and 2 are available.
+                Qur’an text and translation come from Quran Foundation. Choose up to 10 Surahs at a time. In their pre-live environment, only Surah 1 and 2 are available.
               </p>
               {quranError && (
                 <div className="mt-4 rounded-2xl bg-amber-50 p-4 text-sm leading-6 text-amber-900">{quranError}</div>
@@ -502,29 +523,29 @@ function KidsLearn() {
                     <button
                       onClick={() =>
                         explainWithAi(
-                          `quran-help-${chapter.chapter_number}-${selectedWord}`,
+                          `quran-help-${chapter.chapter_start}-${chapter.chapter_end}-${selectedWord}`,
                           `Qur’an word: ${selectedWord}`,
                           matchingVerses
                             .map((verse) => `Ayah ${verse.verse_key}: ${verse.translation}`)
                             .join(' ')
                         )
                       }
-                      disabled={aiLoadingKey === `quran-help-${chapter.chapter_number}-${selectedWord}`}
+                      disabled={aiLoadingKey === `quran-help-${chapter.chapter_start}-${chapter.chapter_end}-${selectedWord}`}
                       className="mt-4 rounded-2xl bg-sky-600 px-4 py-3 text-sm font-semibold text-white disabled:opacity-60"
                     >
-                      {aiLoadingKey === `quran-help-${chapter.chapter_number}-${selectedWord}`
+                      {aiLoadingKey === `quran-help-${chapter.chapter_start}-${chapter.chapter_end}-${selectedWord}`
                         ? 'Zaki is thinking…'
                         : 'Explain this simply'}
                     </button>
-                    {aiHelp[`quran-help-${chapter.chapter_number}-${selectedWord}`] && (
+                    {aiHelp[`quran-help-${chapter.chapter_start}-${chapter.chapter_end}-${selectedWord}`] && (
                       <div className="mt-4 rounded-2xl border border-sky-100 bg-sky-50 p-4 text-sm leading-6 text-slate-700">
                         <div className="mb-1 font-bold text-sky-800">Zaki explains</div>
-                        {aiHelp[`quran-help-${chapter.chapter_number}-${selectedWord}`]}
+                        {aiHelp[`quran-help-${chapter.chapter_start}-${chapter.chapter_end}-${selectedWord}`]}
                       </div>
                     )}
-                    {aiErrors[`quran-help-${chapter.chapter_number}-${selectedWord}`] && (
+                    {aiErrors[`quran-help-${chapter.chapter_start}-${chapter.chapter_end}-${selectedWord}`] && (
                       <div className="mt-3 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">
-                        {aiErrors[`quran-help-${chapter.chapter_number}-${selectedWord}`]}
+                        {aiErrors[`quran-help-${chapter.chapter_start}-${chapter.chapter_end}-${selectedWord}`]}
                       </div>
                     )}
                   </div>
@@ -538,7 +559,7 @@ function KidsLearn() {
                     </h2>
                     <div className="mt-4 grid gap-2">
                       {quranQuiz.options.map((option) => {
-                        const key = `quran-${chapter.chapter_number}`;
+                        const key = `quran-${chapter.chapter_start}-${chapter.chapter_end}`;
                         const chosen = answers[key];
                         const isCorrect = chosen === quranQuiz.target.translation;
                         return (
