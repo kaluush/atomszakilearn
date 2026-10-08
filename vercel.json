@@ -10,25 +10,23 @@
       "entrypoint": "main:app"
     }
   },
+  "redirects": [
+    {
+      "source": "/kids",
+      "destination": "/?kids=1",
+      "permanent": false
+    },
+    {
+      "source": "/kids/",
+      "destination": "/?kids=1",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/(.*)",
       "destination": {
         "service": "backend"
-      }
-    },
-    {
-      "source": "/kids",
-      "destination": {
-        "service": "frontend",
-        "path": "/index.html"
-      }
-    },
-    {
-      "source": "/kids/(.*)",
-      "destination": {
-        "service": "frontend",
-        "path": "/index.html"
       }
     },
     {
