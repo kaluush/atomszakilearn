@@ -24,6 +24,14 @@ export type AdaptiveLesson = {
   arabic?: string;
   transliteration?: string;
   steps: { title: string; body: string }[];
+  story?: {
+    theme: string;
+    opening: string;
+    pausePrompt: string;
+    pauseOptions: string[];
+    continuation: string;
+    whyItMatters: string;
+  };
   takeaway: string;
   connection?: string;
   concepts: LearningConcept[];
@@ -345,11 +353,15 @@ export const ADAPTIVE_CURRICULUM: Record<AdaptiveArea, AdaptiveLesson[]> = {
       title: 'Known for Truthfulness',
       subtitle: 'Begin Seerah by looking at character before prophethood.',
       source: 'Sahih al-Bukhari 7',
-      steps: [
-        { title: 'Before prophethood', body: 'Muhammad ﷺ lived among Quraysh before revelation and was known to them personally.' },
-        { title: 'A revealing testimony', body: 'In the report of Heraclius, Abu Sufyan acknowledged that Muhammad ﷺ had not been accused of lying before his prophetic claim.' },
-        { title: 'Character matters', body: 'Truthfulness and trustworthiness are important parts of understanding the Prophet’s ﷺ character.' },
-      ],
+      story: {
+        theme: 'Truthfulness',
+        opening: 'Years after the Prophet Muhammad ﷺ had begun calling people to Islam, the Roman ruler Heraclius questioned Abu Sufyan about him. At that time Abu Sufyan was not yet Muslim. Heraclius wanted to know what kind of man Muhammad ﷺ had been before he claimed prophethood.',
+        pausePrompt: 'If someone who opposed Muhammad ﷺ was asked whether he had been known as a liar before prophethood, what do you think he would have to admit?',
+        pauseOptions: ['He had been known for lying', 'He had not been accused of lying', 'He did not know him at all'],
+        continuation: 'Abu Sufyan admitted that they had not accused Muhammad ﷺ of lying before his claim of prophethood. Heraclius used that answer as part of his reasoning: a person who had not been known to lie about people was not likely to suddenly invent lies about Allah.',
+        whyItMatters: 'A powerful testimony can come even from someone who is not trying to praise you. The Prophet’s ﷺ truthfulness was known before revelation, and his character became evidence people could examine.',
+      },
+      steps: [],
       takeaway: 'Truthfulness was part of the Prophet’s ﷺ known character.',
       connection: 'Later Seerah events make more sense when you remember the character people had already seen in him.',
       concepts: [
@@ -381,11 +393,15 @@ export const ADAPTIVE_CURRICULUM: Record<AdaptiveArea, AdaptiveLesson[]> = {
       title: 'The First Revelation at Hira',
       subtitle: 'Follow the event as a Seerah episode, not just a fact.',
       source: 'Sahih al-Bukhari 3',
-      steps: [
-        { title: 'Before the encounter', body: 'Prophet Muhammad ﷺ would spend time in worship and reflection in the cave of Hira.' },
-        { title: 'Jibril comes', body: 'Angel Jibril came to him and the first revelation began.' },
-        { title: 'A turning point', body: 'This event began his mission as Allah’s Messenger and the period of Qur’anic revelation.' },
-      ],
+      story: {
+        theme: 'Revelation, courage, and support',
+        opening: 'Before revelation began, Prophet Muhammad ﷺ would spend time in the cave of Hira worshipping Allah in seclusion. Then, during one of those stays, Angel Jibril came to him and the first revelation began. It was an overwhelming moment, unlike anything he had experienced before.',
+        pausePrompt: 'After such an overwhelming event, where do you think the Prophet ﷺ went first?',
+        pauseOptions: ['Back to Khadijah رضي الله عنها', 'To a marketplace', 'To leave Makkah immediately'],
+        continuation: 'The Prophet ﷺ returned to Khadijah رضي الله عنها with his heart beating strongly and asked to be covered. He told her what had happened. Khadijah comforted him and reminded him of the good he consistently did: keeping family ties, helping people in need, honoring guests, and supporting those facing hardship.',
+        whyItMatters: 'The first revelation teaches more than where revelation began. It also shows the value of good character and the importance of a trustworthy person who gives calm, wise support during a frightening moment.',
+      },
+      steps: [],
       takeaway: 'Hira is both a Seerah turning point and the beginning of Qur’anic revelation.',
       connection: 'You already meet this same event in Qur’an History. Here, focus on where it sits in the Prophet’s ﷺ life.',
       concepts: [
@@ -416,12 +432,16 @@ export const ADAPTIVE_CURRICULUM: Record<AdaptiveArea, AdaptiveLesson[]> = {
       area: 'seerah',
       title: 'The Hijrah to Madinah',
       subtitle: 'Understand the journey and why it changed the Muslim community.',
-      source: 'Qur’an 9:40',
-      steps: [
-        { title: 'Leaving Makkah', body: 'The Prophet ﷺ left Makkah during the Hijrah as the Muslim community moved into a new stage.' },
-        { title: 'The cave', body: 'Qur’an 9:40 refers to the Prophet ﷺ and his companion in the cave during the journey.' },
-        { title: 'Madinah', body: 'The migration to Madinah became a major turning point in the life of the Muslim community.' },
-      ],
+      source: 'Qur’an 9:40; Sahih al-Bukhari 3905',
+      story: {
+        theme: 'Trust in Allah and careful preparation',
+        opening: 'When permission came for the Prophet Muhammad ﷺ to migrate from Makkah, Abu Bakr رضي الله عنه was chosen to accompany him. This was not a careless escape. Their journey was prepared carefully, and they stayed for three nights in the cave of Thawr while people in Makkah were searching for them.',
+        pausePrompt: 'What do you think this journey teaches: should trust in Allah mean making no plan, or should a believer trust Allah while also preparing carefully?',
+        pauseOptions: ['Trust Allah and prepare carefully', 'Make no plan at all', 'Rely only on the plan'],
+        continuation: 'Information and supplies were brought to them while they stayed in the cave, and an experienced guide was arranged for the journey. Qur’an 9:40 also remembers the moment in the cave and Allah’s help. The Prophet ﷺ and Abu Bakr then continued toward Madinah.',
+        whyItMatters: 'The Hijrah combines tawakkul with action: trust Allah, then use the means available to you responsibly. It also marks the movement from the Makkan stage of the Muslim community to a new stage in Madinah.',
+      },
+      steps: [],
       takeaway: 'The Hijrah moved the Seerah from the Makkan period into the Madinan period.',
       connection: 'This is also the dividing point used in Qur’an History for Makki and Madani revelation.',
       concepts: [
