@@ -331,7 +331,7 @@ function KidsLearn() {
         id: `recognize-${word.key}-${verse.verse_key}`,
         wordKey: word.key,
         category: 'word',
-        prompt: 'Which target word from this lesson appears in this ayah?',
+        prompt: 'Look at the ayah above. Which of today’s words can you find in it?',
         options: cleanOptions(arabicChoices, word.arabic),
         answer: word.arabic,
         verseKey: verse.verse_key,
@@ -638,11 +638,11 @@ function KidsLearn() {
                     <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                       <div className="text-xs font-bold uppercase tracking-wide text-sky-700">Question {examIndex + 1} of {examQuestions.length}</div>
                       <div className="text-xs font-semibold text-slate-500">
-                        {currentQuestion.category === 'context' ? 'Ayah understanding' : 'Target word'}
+                        {currentQuestion.verseArabic ? 'Find it in the ayah' : currentQuestion.category === 'context' ? 'Ayah understanding' : 'Word meaning'}
                       </div>
                     </div>
 
-                    {currentQuestion.category === 'context' && currentQuestion.verseArabic && (
+                    {currentQuestion.verseArabic && (
                       <div
                         dir="rtl"
                         className="mb-4 rounded-xl border-[5px] border-double border-emerald-800/35 bg-[#fffdf3] px-5 py-5 text-center text-[28px] leading-[2.1] text-slate-950 shadow-inner sm:text-[34px]"
