@@ -10,6 +10,12 @@ import {
 
 type ChildName = 'Salman' | 'Siham' | 'Suhaib' | 'Samir' | 'Sudais' | 'Mohamed' | 'Hamza';
 
+const CHILD_AGES: Partial<Record<ChildName, number>> = {
+  Salman: 13,
+  Siham: 11,
+  Suhaib: 9,
+};
+
 type ConceptProgress = {
   attempts: number;
   correct: number;
@@ -125,6 +131,7 @@ export default function AdaptiveSubject({ child, area }: Props) {
   const lesson = lessons[lessonIndex];
   const childProgress = progress[child] || {};
   const today = localDateKey();
+  const childAge = CHILD_AGES[child] || 8;
 
   // Never test a source before explicitly teaching it.
   // Seerah uses a story-first format: setup -> prediction -> outcome -> meaning.
@@ -138,17 +145,38 @@ export default function AdaptiveSubject({ child, area }: Props) {
     };
 
     if (area === 'seerah' && lesson.story) {
+      const beforePause = [
+        lesson.story.opening,
+        ...(lesson.story.beforePauseDepth || [])
+          .filter((part) => childAge >= part.minAge)
+          .map((part) => part.body),
+      ].join('\n\n');
+
+      const afterPause = [
+        lesson.story.continuation,
+        ...(lesson.story.afterPauseDepth || [])
+          .filter((part) => childAge >= part.minAge)
+          .map((part) => part.body),
+      ].join('\n\n');
+
+      const whyItMatters = [
+        lesson.story.whyItMatters,
+        ...(lesson.story.reflectionDepth || [])
+          .filter((part) => childAge >= part.minAge)
+          .map((part) => part.body),
+      ].join('\n\n');
+
       return [
         sourceStep,
-        { title: `Story: ${lesson.story.theme}`, body: lesson.story.opening },
+        { title: `Story: ${lesson.story.theme}`, body: beforePause },
         { title: 'Pause and think', body: lesson.story.pausePrompt },
-        { title: 'What happened', body: lesson.story.continuation },
-        { title: 'Why this matters', body: lesson.story.whyItMatters },
+        { title: 'What happened', body: afterPause },
+        { title: 'Why this matters', body: whyItMatters },
       ];
     }
 
     return [sourceStep, ...lesson.steps];
-  }, [area, lesson]);
+  }, [area, childAge, lesson]);
 
   const dueReviews = useMemo<SessionQuestion[]>(() => {
     const priorLessonIds = new Set(lessons.slice(0, lessonIndex).map((item) => item.id));
@@ -465,6 +493,11 @@ export default function AdaptiveSubject({ child, area }: Props) {
             </div>
             <h2 className="mt-1 text-2xl font-bold text-slate-900">{lesson.title}</h2>
             <p className="mt-1 text-sm text-slate-600">{lesson.subtitle}</p>
+            {area === 'seerah' && CHILD_AGES[child] && (
+              <p className="mt-2 text-xs font-semibold text-violet-700">
+                Story depth adapted for {child}, age {childAge}
+              </p>
+            )}
           </div>
           <div className="text-right text-xs text-slate-500">
             <div className="font-semibold text-slate-700">Verified source</div>
@@ -501,7 +534,7 @@ export default function AdaptiveSubject({ child, area }: Props) {
 
           <div className="text-xs font-bold uppercase tracking-wide text-sky-700">Learn · step {learnStep + 1} of {teachingSteps.length}</div>
           <h3 className="mt-1 text-xl font-bold text-slate-900">{teachingSteps[learnStep].title}</h3>
-          <p className="mt-3 text-base leading-7 text-slate-700">{teachingSteps[learnStep].body}</p>
+          <p className="mt-3 whitespace-pre-line text-base leading-7 text-slate-700">{teachingSteps[learnStep].body}</p>
 
           {area === 'seerah' && lesson.story && teachingSteps[learnStep].title === 'Pause and think' && (
             <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4">
