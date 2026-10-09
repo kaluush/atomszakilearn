@@ -119,6 +119,7 @@ export default function AdaptiveSubject({ child, area }: Props) {
   const [aiLoading, setAiLoading] = useState(false);
   const [aiText, setAiText] = useState('');
   const [aiError, setAiError] = useState('');
+  const [storyPrediction, setStoryPrediction] = useState('');
 
   const lessons = ADAPTIVE_CURRICULUM[area];
   const lesson = lessons[lessonIndex];
@@ -126,19 +127,28 @@ export default function AdaptiveSubject({ child, area }: Props) {
   const today = localDateKey();
 
   // Never test a source before explicitly teaching it.
-  const teachingSteps = useMemo(
-    () => [
-      {
-        title: area === 'dua' ? 'Where this du‘a comes from' : 'Where this lesson comes from',
-        body:
-          area === 'dua'
-            ? `This du‘a is from ${lesson.source}. Remember the source together with the meaning.`
-            : `The verified source for this lesson is ${lesson.source}. We will only test source information after showing it here.`,
-      },
-      ...lesson.steps,
-    ],
-    [area, lesson]
-  );
+  // Seerah uses a story-first format: setup -> prediction -> outcome -> meaning.
+  const teachingSteps = useMemo(() => {
+    const sourceStep = {
+      title: area === 'dua' ? 'Where this du‘a comes from' : 'Where this lesson comes from',
+      body:
+        area === 'dua'
+          ? `This du‘a is from ${lesson.source}. Remember the source together with the meaning.`
+          : `The verified source for this lesson is ${lesson.source}. We will only test source information after showing it here.`,
+    };
+
+    if (area === 'seerah' && lesson.story) {
+      return [
+        sourceStep,
+        { title: `Story: ${lesson.story.theme}`, body: lesson.story.opening },
+        { title: 'Pause and think', body: lesson.story.pausePrompt },
+        { title: 'What happened', body: lesson.story.continuation },
+        { title: 'Why this matters', body: lesson.story.whyItMatters },
+      ];
+    }
+
+    return [sourceStep, ...lesson.steps];
+  }, [area, lesson]);
 
   const dueReviews = useMemo<SessionQuestion[]>(() => {
     const priorLessonIds = new Set(lessons.slice(0, lessonIndex).map((item) => item.id));
@@ -286,6 +296,7 @@ export default function AdaptiveSubject({ child, area }: Props) {
     setAnswers({});
     setAiText('');
     setAiError('');
+    setStoryPrediction('');
 
     const nextPositions: PositionStore = {
       ...positions,
@@ -492,6 +503,32 @@ export default function AdaptiveSubject({ child, area }: Props) {
           <h3 className="mt-1 text-xl font-bold text-slate-900">{teachingSteps[learnStep].title}</h3>
           <p className="mt-3 text-base leading-7 text-slate-700">{teachingSteps[learnStep].body}</p>
 
+          {area === 'seerah' && lesson.story && teachingSteps[learnStep].title === 'Pause and think' && (
+            <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+              <div className="text-xs font-bold uppercase tracking-wide text-amber-800">Make your best guess — this part is not graded</div>
+              <div className="mt-3 grid gap-2">
+                {lesson.story.pauseOptions.map((option) => (
+                  <button
+                    key={option}
+                    onClick={() => setStoryPrediction(option)}
+                    className={`rounded-2xl border px-4 py-3 text-left text-sm font-medium transition ${
+                      storyPrediction === option
+                        ? 'border-amber-500 bg-white text-amber-950'
+                        : 'border-amber-200 bg-white/70 text-slate-700 hover:border-amber-400'
+                    }`}
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
+              {storyPrediction && (
+                <p className="mt-3 text-sm font-semibold text-amber-900">
+                  Good. Keep your guess in mind, then read what actually happened.
+                </p>
+              )}
+            </div>
+          )}
+
           {lesson.connection && learnStep === teachingSteps.length - 1 && (
             <div className="mt-5 rounded-2xl border border-violet-100 bg-violet-50 p-4">
               <div className="flex items-center gap-2 text-sm font-bold text-violet-800">
@@ -532,7 +569,13 @@ export default function AdaptiveSubject({ child, area }: Props) {
             {learnStep < teachingSteps.length - 1 ? (
               <button
                 onClick={() => setLearnStep((value) => value + 1)}
-                className="flex items-center gap-2 rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white"
+                disabled={
+                  area === 'seerah' &&
+                  lesson.story &&
+                  teachingSteps[learnStep].title === 'Pause and think' &&
+                  !storyPrediction
+                }
+                className="flex items-center gap-2 rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white disabled:opacity-40"
               >
                 Next <ArrowRight className="h-4 w-4" />
               </button>
