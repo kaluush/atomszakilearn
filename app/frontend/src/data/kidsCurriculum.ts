@@ -27,10 +27,13 @@ export type AdaptiveLesson = {
   story?: {
     theme: string;
     opening: string;
+    beforePauseDepth?: { minAge: number; body: string }[];
     pausePrompt: string;
     pauseOptions: string[];
     continuation: string;
+    afterPauseDepth?: { minAge: number; body: string }[];
     whyItMatters: string;
+    reflectionDepth?: { minAge: number; body: string }[];
   };
   takeaway: string;
   connection?: string;
@@ -356,10 +359,42 @@ export const ADAPTIVE_CURRICULUM: Record<AdaptiveArea, AdaptiveLesson[]> = {
       story: {
         theme: 'Truthfulness',
         opening: 'Years after the Prophet Muhammad ﷺ had begun calling people to Islam, the Roman ruler Heraclius questioned Abu Sufyan about him. At that time Abu Sufyan was not yet Muslim. Heraclius wanted to know what kind of man Muhammad ﷺ had been before he claimed prophethood.',
+        beforePauseDepth: [
+          {
+            minAge: 9,
+            body: 'Abu Sufyan was traveling with a group from Quraysh when Heraclius summoned them. Heraclius asked which man was most closely related to Muhammad ﷺ, then placed Abu Sufyan in front and his companions behind him. He told the companions to correct Abu Sufyan if he lied. That made the questioning serious: Abu Sufyan was speaking in front of people who knew the facts.',
+          },
+          {
+            minAge: 11,
+            body: 'Heraclius did not ask only one question. He asked about Muhammad’s ﷺ family background, whether anyone had accused him of lying before, what kind of people followed him, whether his followers were increasing or decreasing, whether people abandoned the faith after accepting it, and whether Muhammad ﷺ broke agreements. Heraclius was trying to judge a pattern, not collect a single impressive fact.',
+          },
+          {
+            minAge: 13,
+            body: 'This makes the report especially interesting. Abu Sufyan was still an opponent of the Prophet ﷺ, so he had no reason to make him look better. Yet he was constrained by facts that the other men present could challenge. A careful learner should notice the difference between praise from a supporter and reluctant testimony from an opponent.',
+          },
+        ],
         pausePrompt: 'If someone who opposed Muhammad ﷺ was asked whether he had been known as a liar before prophethood, what do you think he would have to admit?',
         pauseOptions: ['He had been known for lying', 'He had not been accused of lying', 'He did not know him at all'],
         continuation: 'Abu Sufyan admitted that they had not accused Muhammad ﷺ of lying before his claim of prophethood. Heraclius used that answer as part of his reasoning: a person who had not been known to lie about people was not likely to suddenly invent lies about Allah.',
+        afterPauseDepth: [
+          {
+            minAge: 9,
+            body: 'Abu Sufyan also acknowledged that the Prophet ﷺ called people to worship Allah alone, to leave the worship of other things, to pray, to be truthful, and to keep family ties. Heraclius compared the answers together instead of judging only one detail.',
+          },
+          {
+            minAge: 11,
+            body: 'Heraclius reasoned through several answers: the Prophet’s ﷺ followers were growing, his followers were not leaving the religion in large numbers after accepting it, and he was not known for betrayal. The lesson is not that one question proved everything. It is that consistent character and consistent behavior across time can tell us something important.',
+          },
+          {
+            minAge: 13,
+            body: 'For an older student, this is also a lesson in evaluating evidence. Heraclius asked about claims that could be checked by people who knew Muhammad ﷺ personally. He considered background, behavior, followers, and consistency. That kind of careful questioning is very different from accepting or rejecting a person based only on emotion.',
+          },
+        ],
         whyItMatters: 'A powerful testimony can come even from someone who is not trying to praise you. The Prophet’s ﷺ truthfulness was known before revelation, and his character became evidence people could examine.',
+        reflectionDepth: [
+          { minAge: 11, body: 'Think about why a reputation is built slowly. One truthful action matters, but a life of truthfulness creates trust that becomes difficult even for an opponent to deny.' },
+          { minAge: 13, body: 'A deeper question is worth carrying forward: if someone wants others to trust an important message, what kind of character should people already see in that person?' },
+        ],
       },
       steps: [],
       takeaway: 'Truthfulness was part of the Prophet’s ﷺ known character.',
@@ -396,10 +431,42 @@ export const ADAPTIVE_CURRICULUM: Record<AdaptiveArea, AdaptiveLesson[]> = {
       story: {
         theme: 'Revelation, courage, and support',
         opening: 'Before revelation began, Prophet Muhammad ﷺ would spend time in the cave of Hira worshipping Allah in seclusion. Then, during one of those stays, Angel Jibril came to him and the first revelation began. It was an overwhelming moment, unlike anything he had experienced before.',
+        beforePauseDepth: [
+          {
+            minAge: 9,
+            body: 'Jibril commanded him to read. The Prophet ﷺ answered that he was not a reader. The encounter was repeated, and then Jibril delivered the opening revelation from Surah al-‘Alaq. This was the beginning of a mission that would change the rest of the Prophet’s ﷺ life.',
+          },
+          {
+            minAge: 11,
+            body: 'The first revealed words directed attention to Allah as Creator and to knowledge. The Prophet ﷺ had not gone to Hira expecting to begin a public mission. The change came to him suddenly, which helps explain why the experience was so intense when he returned home.',
+          },
+          {
+            minAge: 13,
+            body: 'Notice the contrast: the Prophet ﷺ was in quiet seclusion, and then he received a responsibility that would eventually require public teaching, patience under opposition, leadership, migration, and years of perseverance. A major calling can begin in a moment, but carrying it faithfully can take a lifetime.',
+          },
+        ],
         pausePrompt: 'After such an overwhelming event, where do you think the Prophet ﷺ went first?',
         pauseOptions: ['Back to Khadijah رضي الله عنها', 'To a marketplace', 'To leave Makkah immediately'],
         continuation: 'The Prophet ﷺ returned to Khadijah رضي الله عنها with his heart beating strongly and asked to be covered. He told her what had happened. Khadijah comforted him and reminded him of the good he consistently did: keeping family ties, helping people in need, honoring guests, and supporting those facing hardship.',
+        afterPauseDepth: [
+          {
+            minAge: 9,
+            body: 'Khadijah رضي الله عنها did not dismiss what he felt. She listened, reassured him, and then took him to her relative Waraqa ibn Nawfal, an elderly man who knew earlier scripture. Waraqa recognized the seriousness of what had happened and told the Prophet ﷺ that people would oppose him.',
+          },
+          {
+            minAge: 11,
+            body: 'The Prophet ﷺ was surprised by the idea that his own people would drive him out. Waraqa explained that people who brought a message like this had faced hostility before. That turned the moment from a private experience into the beginning of a difficult public responsibility.',
+          },
+          {
+            minAge: 13,
+            body: 'Khadijah’s response deserves careful attention. She did not reassure him with empty words. She pointed to a pattern of character: family responsibility, care for the weak, generosity to guests, and help for people facing hardship. In other words, she used what she knew about his life to give him confidence at a moment of fear.',
+          },
+        ],
         whyItMatters: 'The first revelation teaches more than where revelation began. It also shows the value of good character and the importance of a trustworthy person who gives calm, wise support during a frightening moment.',
+        reflectionDepth: [
+          { minAge: 11, body: 'Support does not always mean solving another person’s problem. Sometimes it means listening carefully, reminding them of what is true, and helping them take the next wise step.' },
+          { minAge: 13, body: 'The episode also connects private character with public responsibility. The qualities Khadijah رضي الله عنها named before the mission became qualities the Prophet ﷺ would need throughout the mission.' },
+        ],
       },
       steps: [],
       takeaway: 'Hira is both a Seerah turning point and the beginning of Qur’anic revelation.',
@@ -436,10 +503,42 @@ export const ADAPTIVE_CURRICULUM: Record<AdaptiveArea, AdaptiveLesson[]> = {
       story: {
         theme: 'Trust in Allah and careful preparation',
         opening: 'When permission came for the Prophet Muhammad ﷺ to migrate from Makkah, Abu Bakr رضي الله عنه was chosen to accompany him. This was not a careless escape. Their journey was prepared carefully, and they stayed for three nights in the cave of Thawr while people in Makkah were searching for them.',
+        beforePauseDepth: [
+          {
+            minAge: 9,
+            body: 'Abu Bakr رضي الله عنه had already prepared two riding animals for migration. When the Prophet ﷺ told him that permission to leave had come and that Abu Bakr would accompany him, Abu Bakr was deeply moved. The journey was dangerous, but it was not unplanned.',
+          },
+          {
+            minAge: 11,
+            body: 'Different people had specific responsibilities. Abdullah ibn Abi Bakr brought news about what was happening in Makkah. Amir ibn Fuhayrah brought sheep near the cave. Asma bint Abi Bakr prepared food for the journey. The Prophet ﷺ and Abu Bakr also hired a skilled guide who knew the routes well.',
+          },
+          {
+            minAge: 13,
+            body: 'The guide they hired was trusted for his skill even though he did not share their faith at that time. That detail shows careful judgment: trustworthiness and expertise mattered for the task. The migration combined spiritual trust with information, logistics, secrecy, timing, supplies, and professional skill.',
+          },
+        ],
         pausePrompt: 'What do you think this journey teaches: should trust in Allah mean making no plan, or should a believer trust Allah while also preparing carefully?',
         pauseOptions: ['Trust Allah and prepare carefully', 'Make no plan at all', 'Rely only on the plan'],
         continuation: 'Information and supplies were brought to them while they stayed in the cave, and an experienced guide was arranged for the journey. Qur’an 9:40 also remembers the moment in the cave and Allah’s help. The Prophet ﷺ and Abu Bakr then continued toward Madinah.',
+        afterPauseDepth: [
+          {
+            minAge: 9,
+            body: 'The search for them was serious, but the journey continued after the planned stay in the cave. They did not simply walk along the most obvious road without thought. They used the guide and the preparations they had made, then continued toward Madinah.',
+          },
+          {
+            minAge: 11,
+            body: 'The Hijrah therefore was not one person doing everything. It involved companionship, family support, information, food, animals, a guide, patience, and trust in Allah. Many people contributed different skills to one important goal.',
+          },
+          {
+            minAge: 13,
+            body: 'For an older student, this is a useful leadership lesson. Good planning does not compete with tawakkul. Planning recognizes responsibility; tawakkul recognizes that results are ultimately with Allah. The Prophet ﷺ used the best available means without treating those means as independent of Allah.',
+          },
+        ],
         whyItMatters: 'The Hijrah combines tawakkul with action: trust Allah, then use the means available to you responsibly. It also marks the movement from the Makkan stage of the Muslim community to a new stage in Madinah.',
+        reflectionDepth: [
+          { minAge: 11, body: 'Think about the team behind the journey. A strong plan often works because different people handle different responsibilities well.' },
+          { minAge: 13, body: 'The deeper lesson is balance: neither careless “trust” without effort nor confidence in planning without reliance on Allah. The Hijrah shows both responsibility and tawakkul together.' },
+        ],
       },
       steps: [],
       takeaway: 'The Hijrah moved the Seerah from the Makkan period into the Madinan period.',
